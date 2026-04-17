@@ -1,0 +1,44 @@
+import Image from "next/image";
+import HeroActionButton from "@/components/HeroActionButton";
+
+export default function SignatureBanner({ title, imageSrc }) {
+  return (
+    <section
+      aria-label={`${title} collection banner`}
+      className="relative h-[clamp(420px,62vw,1201px)] w-full overflow-hidden"
+    >
+      <Image
+        src={imageSrc}
+        alt={`${title} collection`}
+        fill
+        className="object-cover"
+        sizes="100vw"
+        priority={false}
+      />
+
+      <div className="absolute inset-0 bg-black/50" />
+
+      <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-4">
+        <div className="pointer-events-none flex h-[36px] w-[468px] items-center justify-center">
+          <p
+            className="text-white"
+            style={{
+              fontFamily: "__bembo_669b76",
+              fontWeight: 400,
+              fontStyle: "normal",
+              fontSize: "32px",
+              lineHeight: "28.8px",
+              letterSpacing: "0",
+              textAlign: "center",
+              verticalAlign: "middle",
+              textTransform: "uppercase",
+            }}
+          >
+            {title}
+          </p>
+        </div>
+        <HeroActionButton text="Explore" />
+      </div>
+    </section>
+  );
+}
