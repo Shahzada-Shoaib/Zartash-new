@@ -7,10 +7,10 @@ import HeroVideo from "@/components/HeroVideo";
 import SignatureBanner from "@/components/SignatureBanner";
 
 const collectionBanners = [
-  { title: "Signature", imageSrc: "/home-page/signature.JPG" },
-  { title: "Classic", imageSrc: "/home-page/RON03975.JPG" },
-  { title: "Heritage", imageSrc: "/home-page/bridal heritage.JPG" },
-  { title: "Florence", imageSrc: "/home-page/RON03975.JPG" },
+  { title: "Signature", imageSrc: "/home-page/signature.JPG", href: "/signature" },
+  { title: "Classic", imageSrc: "/home-page/RON03975.JPG", href: "/classic" },
+  { title: "Heritage", imageSrc: "/home-page/bridal heritage.JPG", href: "/heritage" },
+  { title: "Florence", imageSrc: "/home-page/RON03975.JPG", href: "/florence" },
 ];
 
 export default function Home() {
@@ -19,7 +19,7 @@ export default function Home() {
       <AnnouncementBar />
       <section className="relative">
         <div className="absolute inset-x-0 top-0 z-30">
-          <Header />
+          <Header translucent />
         </div>
         <HeroVideo />
       </section>
@@ -29,6 +29,7 @@ export default function Home() {
           key={banner.title}
           title={banner.title}
           imageSrc={banner.imageSrc}
+          href={banner.href}
         />
       ))}
       <FooterCoutureBanner />

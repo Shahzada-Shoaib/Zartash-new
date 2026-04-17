@@ -1,15 +1,15 @@
 export default function FooterCoutureBanner() {
   return (
-    <section className="bg-white px-4 py-[clamp(4rem,12vw,15.625rem)] text-black sm:px-8 lg:px-12">
+    <section className="bg-white px-4 py-[clamp(6rem,15.67vw,18.75rem)] text-black sm:px-8 lg:px-12">
       <p
-        className="mx-auto max-w-[815px] text-balance text-center uppercase"
+        className="mx-auto flex min-h-[clamp(6rem,7.5vw,9rem)] w-full max-w-[810px] items-center justify-center text-balance text-center uppercase"
         style={{
           fontFamily: "Bembo",
           fontWeight: 500,
           fontStyle: "normal",
-          fontSize: "clamp(0.8125rem, 2.2vw + 0.45rem, 1.5rem)",
+          fontSize: "clamp(0.95rem, 0.95vw + 0.4rem, 1.5rem)",
           lineHeight: 1.208,
-          letterSpacing: "1.2px",
+          letterSpacing: "1px",
         }}
       >
         Zartash Couture where every collection converges into timeless elegance,

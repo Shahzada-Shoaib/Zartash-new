@@ -1,7 +1,17 @@
 import Image from "next/image";
 import HeroActionButton from "@/components/HeroActionButton";
 
-export default function SignatureBanner({ title, imageSrc }) {
+type SignatureBannerProps = {
+  title: string;
+  imageSrc: string;
+  href?: string;
+};
+
+export default function SignatureBanner({
+  title,
+  imageSrc,
+  href,
+}: SignatureBannerProps) {
   return (
     <section
       aria-label={`${title} collection banner`}
@@ -37,7 +47,7 @@ export default function SignatureBanner({ title, imageSrc }) {
             {title}
           </p>
         </div>
-        <HeroActionButton text="Explore" />
+        <HeroActionButton text="Explore" href={href} />
       </div>
     </section>
   );
