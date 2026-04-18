@@ -37,8 +37,8 @@ export default function Footer() {
             <FooterColumn title="Follow Us" links={socialLinks} />
           </div>
 
-          <section className="flex w-full flex-col lg:max-w-md lg:items-end lg:justify-self-end lg:text-right">
-            <div className="w-fit max-w-full">
+          <section className="flex w-full flex-col items-start text-left lg:max-w-md lg:justify-self-end">
+            <div className="w-full max-w-full">
               <h2
                 className="text-[11px] uppercase tracking-[0.28em] text-white"
                 style={{
@@ -48,15 +48,18 @@ export default function Footer() {
                   lineHeight: "14px",
                 }}
               >
-                <span className="inline-flex items-center">
-                  <span>Subscribe to the Newsletter</span>
-                  <span className="inline-flex h-6 w-6 items-center justify-center text-[30px] leading-none text-white/60">
+                <span className="inline-flex flex-nowrap items-center justify-start gap-x-2 px-0 py-2">
+                  <span className="leading-[14px]">Subscribe to the Newsletter</span>
+                  <span
+                    className="inline-flex shrink-0 -translate-y-[0.14em] items-center justify-center font-sans text-[30px] leading-none text-white"
+                    aria-hidden="true"
+                  >
                     →
                   </span>
                 </span>
               </h2>
             </div>
-            <div className="mt-3 flex flex-col gap-3 lg:items-end">
+            <div className="mt-3 flex w-full flex-col items-start gap-3">
               <a
                 href="tel:+9203155112223"
                 className="inline-flex items-center gap-2 text-zinc-300 transition hover:text-white"
