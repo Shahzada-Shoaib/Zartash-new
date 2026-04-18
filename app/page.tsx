@@ -15,10 +15,8 @@ const collectionBanners = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-zinc-50 font-sans">
-      <section className="relative">
-        <div className="absolute inset-x-0 top-0 z-30">
-          <Header translucent />
-        </div>
+      <Header translucent />
+      <section className="relative z-0 -mt-[5.5rem]">
         <HeroVideo />
       </section>
       <Collections />

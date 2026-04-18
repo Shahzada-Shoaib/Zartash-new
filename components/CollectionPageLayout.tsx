@@ -71,7 +71,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
           </div>
         </Link>
       ))}
-      <section className="px-4 py-[clamp(28px,2.72vw,52px)]">
+      <section className="px-4 py-[clamp(38px,6vw,65px)]">
         <p className="mx-auto max-w-[1000px] text-black" style={descriptionStyle}>
           {descriptionText}
         </p>

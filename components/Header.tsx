@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import CollectionsMenu from "@/components/CollectionsMenu";
 
 const STORE_MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=ZARTASH+Couture";
@@ -27,7 +29,9 @@ function LocationIcon({ className }: { className?: string }) {
 
 export default function Header({ translucent = false }: HeaderProps) {
   return (
-    <header className={`w-full ${translucent ? "bg-black/40" : "bg-black"}`}>
+    <header
+      className={`sticky top-0 z-50 w-full ${translucent ? "bg-black/40" : "bg-black"}`}
+    >
       <div className="grid w-full grid-cols-3 items-center px-[10px] py-4">
         <div className="flex justify-start">
           <a
@@ -42,7 +46,7 @@ export default function Header({ translucent = false }: HeaderProps) {
         </div>
 
         <div className="flex min-w-0 justify-center">
-          <a href="/" aria-label="Zartash home" className="inline-flex shrink-0">
+          <Link href="/" aria-label="Zartash home" className="inline-flex shrink-0">
             <Image
               src="/zartash-logo.webp"
               alt="Zartash logo"
@@ -51,25 +55,11 @@ export default function Header({ translucent = false }: HeaderProps) {
               priority
               style={{ width: "190px", height: "auto" }}
             />
-          </a>
+          </Link>
         </div>
 
         <div className="flex justify-end">
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 px-4 py-2 text-zinc-100"
-          >
-            <span className="inline-flex flex-col gap-1" aria-hidden="true">
-              <span className="h-0.5 w-4 bg-zinc-100" />
-              <span className="h-0.5 w-4 bg-zinc-100" />
-            </span>
-            <span
-              className="text-[14px] leading-[1] uppercase text-center align-middle"
-              style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
-            >
-              MENU
-            </span>
-          </button>
+          <CollectionsMenu />
         </div>
       </div>
     </header>

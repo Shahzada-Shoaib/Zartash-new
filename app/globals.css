@@ -27,3 +27,12 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+@keyframes menuCloseIconSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(0.5turn);
+  }
+}
