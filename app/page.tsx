@@ -1,4 +1,3 @@
-import AnnouncementBar from "@/components/AnnouncementBar";
 import Collections from "@/components/Collections";
 import FooterCoutureBanner from "@/components/FooterCoutureBanner";
 import Footer from "@/components/Footer";
@@ -16,7 +15,6 @@ const collectionBanners = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-zinc-50 font-sans">
-      <AnnouncementBar />
       <section className="relative">
         <div className="absolute inset-x-0 top-0 z-30">
           <Header translucent />

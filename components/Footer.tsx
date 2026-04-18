@@ -22,32 +22,23 @@ const collectionLinks = [
   { label: "Request an appointment", href: "#" },
 ];
 
-const serviceLinks = [
-  { label: "Customer Services", href: "#" },
-  { label: "Privacy policy", href: "#" },
-  { label: "Track your order", href: "#" },
-  { label: "Shipping", href: "#" },
-  { label: "Return policy", href: "#" },
-];
-
 const socialLinks = [
   { label: "Facebook", href: "#" },
   { label: "Instagram", href: "#" },
-  { label: "TikTok", href: "#" },
-  { label: "YouTube", href: "#" },
 ];
 
 export default function Footer() {
   return (
     <footer className="bg-black text-zinc-200">
-      <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12">
-        <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-2 xl:grid-cols-[1fr_1fr_0.8fr_1.3fr]">
-          <FooterColumn title="Collections" links={collectionLinks} />
-          <FooterColumn title="Customer Service" links={serviceLinks} />
-          <FooterColumn title="Follow Us" links={socialLinks} />
+      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12">
+        <div className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-14">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+            <FooterColumn title="Collections" links={collectionLinks} />
+            <FooterColumn title="Follow Us" links={socialLinks} />
+          </div>
 
-          <section>
-            <div>
+          <section className="flex w-full flex-col lg:max-w-md lg:items-end lg:justify-self-end lg:text-right">
+            <div className="w-fit max-w-full">
               <h2
                 className="text-[11px] uppercase tracking-[0.28em] text-white"
                 style={{
@@ -65,7 +56,7 @@ export default function Footer() {
                 </span>
               </h2>
             </div>
-            <div className="mt-4 space-y-4">
+            <div className="mt-3 flex flex-col gap-3 lg:items-end">
               <a
                 href="tel:+9203155112223"
                 className="inline-flex items-center gap-2 text-zinc-300 transition hover:text-white"
@@ -110,7 +101,7 @@ export default function Footer() {
           </section>
         </div>
 
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center pt-6 -mb-4">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center pt-4 -mb-4">
           <p
             className="text-left text-zinc-500"
             style={{
@@ -154,7 +145,7 @@ type FooterColumnProps = {
 
 function FooterColumn({ title, links }: FooterColumnProps) {
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <h2
         className="text-[11px] uppercase tracking-[0.28em] text-white"
         style={{
@@ -166,7 +157,7 @@ function FooterColumn({ title, links }: FooterColumnProps) {
       >
         {title}
       </h2>
-      <ul className="space-y-3 text-zinc-400" style={bodyTypography}>
+      <ul className="space-y-2.5 text-zinc-400" style={bodyTypography}>
         {links.map((link) => (
           <li key={link.label}>
             <a
