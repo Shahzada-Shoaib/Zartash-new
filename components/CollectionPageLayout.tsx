@@ -8,7 +8,8 @@ type CollectionBanner = {
 };
 
 type CollectionPageLayoutProps = {
-  banners: [CollectionBanner, CollectionBanner];
+  /** Supports `as const` banner lists from route files. */
+  banners: readonly CollectionBanner[];
 };
 
 const descriptionText =

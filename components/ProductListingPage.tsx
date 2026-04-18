@@ -2,14 +2,15 @@ import Image from "next/image";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 
-type Product = {
+export type Product = {
   id: string;
   imageSrc: string;
   hoverImageSrc?: string;
 };
 
-type ProductListingPageData = {
-  products: Product[];
+export type ProductListingPageData = {
+  /** Supports `as const` product lists from route files. */
+  products: readonly Product[];
 };
 
 type ProductListingPageProps = {
