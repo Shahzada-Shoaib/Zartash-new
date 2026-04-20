@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
 
 export type Product = {
   id: string;
@@ -32,6 +34,7 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const mobileCarouselRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const modalImages = useMemo(() => {
     if (!selectedProduct) return [];
@@ -81,9 +84,15 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
         <section className="mx-auto w-full max-w-[1400px]">
 
 
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <motion.div
+            className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            variants={staggerContainerVariant}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.18 }}
+          >
             {pageData.products.map((product) => (
-              <article key={product.id} className="group">
+              <motion.article key={product.id} className="group" variants={fadeUpVariant}>
                 <button
                   type="button"
                   aria-label={`Open details for ${formatProductName(product.id)}`}
@@ -127,24 +136,40 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                     </div>
                   </div>
                 </button>
-              </article>
+              </motion.article>
             ))}
-          </div>
+          </motion.div>
         </section>
       </main>
-      {selectedProduct ? (
-        <div className="fixed inset-0 z-[220] p-4 sm:p-6" role="presentation">
-          <button
+      <AnimatePresence>
+        {selectedProduct ? (
+        <motion.div
+          className="fixed inset-0 z-[220] p-4 sm:p-6"
+          role="presentation"
+          initial={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
+          animate={{ opacity: 1 }}
+          exit={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
+          transition={{ duration: getMotionValue(shouldReduceMotion, 0.22, 0) }}
+        >
+          <motion.button
             type="button"
             className="absolute inset-0 bg-black/55 backdrop-blur-md"
             aria-label="Close product modal"
             onClick={closeModal}
+            initial={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
+            animate={{ opacity: 1 }}
+            exit={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
+            transition={{ duration: getMotionValue(shouldReduceMotion, 0.2, 0) }}
           />
-          <section
+          <motion.section
             role="dialog"
             aria-modal="true"
             aria-label={`${formatProductName(selectedProduct.id)} details`}
             className="relative mx-auto flex h-full max-h-[min(92vh,860px)] w-full max-w-5xl flex-col overflow-y-auto rounded-3xl border border-white/20 bg-zinc-950/45 shadow-[0_25px_80px_rgba(0,0,0,0.55)] ring-1 ring-white/10 backdrop-blur-2xl supports-[backdrop-filter]:bg-zinc-950/35 md:flex-row md:overflow-hidden"
+            initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 18, scale: 0.99 }, { opacity: 1, y: 0, scale: 1 })}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={getMotionValue(shouldReduceMotion, { opacity: 0, y: 10, scale: 0.99 }, { opacity: 1, y: 0, scale: 1 })}
+            transition={{ duration: getMotionValue(shouldReduceMotion, 0.28, 0) }}
           >
             <div className="relative min-h-[190px] flex-1 bg-black/35 md:min-h-0">
               <button
@@ -182,14 +207,25 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                 </div>
               </div>
               <div className="relative hidden h-full md:block">
-                <Image
-                  src={currentImage}
-                  alt={`${selectedProduct.id} preview`}
-                  fill
-                  sizes="(min-width: 768px) 58vw, 100vw"
-                  className="object-cover"
-                  priority
-                />
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentImage}
+                    className="absolute inset-0"
+                    initial={getMotionValue(shouldReduceMotion, { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1 })}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={getMotionValue(shouldReduceMotion, { opacity: 0, scale: 1.01 }, { opacity: 1, scale: 1 })}
+                    transition={{ duration: getMotionValue(shouldReduceMotion, 0.24, 0) }}
+                  >
+                    <Image
+                      src={currentImage}
+                      alt={`${selectedProduct.id} preview`}
+                      fill
+                      sizes="(min-width: 768px) 58vw, 100vw"
+                      className="object-cover"
+                      priority
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </div>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
               {modalImages.length > 1 ? (
@@ -269,9 +305,10 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                 Book Now
               </button>
             </div>
-          </section>
-        </div>
+          </motion.section>
+        </motion.div>
       ) : null}
+      </AnimatePresence>
       <Footer />
     </>
   );

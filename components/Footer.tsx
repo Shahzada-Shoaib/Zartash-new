@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
 
 const bodyTypography: CSSProperties = {
   fontFamily:
@@ -28,10 +32,27 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <footer className="bg-black text-zinc-200">
-      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12">
-        <div className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-14">
+    <motion.footer
+      className="bg-black text-zinc-200"
+      initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 1, y: 0 })}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0) }}
+    >
+      <motion.div
+        className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12"
+        variants={staggerContainerVariant}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+      >
+        <motion.div
+          className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-14"
+          variants={fadeUpVariant}
+        >
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
             <FooterColumn title="Collections" links={collectionLinks} />
             <FooterColumn title="Follow Us" links={socialLinks} />
@@ -84,7 +105,7 @@ export default function Footer() {
                     letterSpacing: "0px",
                     verticalAlign: "middle",
                     leadingTrim: "none",
-                  } as React.CSSProperties}
+                  } as CSSProperties}
                 >
                   +92 315 5112223
                 </span>
@@ -102,9 +123,9 @@ export default function Footer() {
               </div>
             </div>
           </section>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center pt-4 -mb-4">
+        <motion.div className="grid grid-cols-[1fr_auto_1fr] items-center pt-4 -mb-4" variants={fadeUpVariant}>
           <p
             className="text-left text-zinc-500"
             style={{
@@ -116,12 +137,21 @@ export default function Footer() {
               letterSpacing: "0px",
               verticalAlign: "middle",
               leadingTrim: "none",
-            } as React.CSSProperties}
+            } as CSSProperties}
           >
             © 2026 Zartash | All Rights Reserved
           </p>
 
-          <div className="pointer-events-none relative h-[38px] w-[46px] justify-self-center">
+          <motion.div
+            className="pointer-events-none relative h-[38px] w-[46px] justify-self-center"
+            animate={{ y: [0, -2, 0] }}
+            transition={{
+              duration: getMotionValue(shouldReduceMotion, 3.8, 0),
+              repeat: Number.POSITIVE_INFINITY,
+              repeatType: "loop",
+              ease: "easeInOut",
+            }}
+          >
             <Image
               src="/bird.svg"
               alt="Zartash bird"
@@ -129,12 +159,12 @@ export default function Footer() {
               className="object-contain"
               sizes="46px"
             />
-          </div>
+          </motion.div>
 
           <div aria-hidden="true" />
-        </div>
-      </div>
-    </footer>
+        </motion.div>
+      </motion.div>
+    </motion.footer>
   );
 }
 
@@ -148,7 +178,7 @@ type FooterColumnProps = {
 
 function FooterColumn({ title, links }: FooterColumnProps) {
   return (
-    <section className="space-y-4">
+    <motion.section className="space-y-4" variants={fadeUpVariant}>
       <h2
         className="text-[11px] uppercase tracking-[0.28em] text-white"
         style={{
@@ -163,16 +193,18 @@ function FooterColumn({ title, links }: FooterColumnProps) {
       <ul className="space-y-2.5 text-zinc-400" style={bodyTypography}>
         {links.map((link) => (
           <li key={link.label}>
-            <a
+            <motion.a
               href={link.href}
               className="transition hover:text-white"
               style={bodyTypography}
+              whileHover={{ x: 4 }}
+              transition={{ duration: 0.2 }}
             >
               {link.label}
-            </a>
+            </motion.a>
           </li>
         ))}
       </ul>
-    </section>
+    </motion.section>
   );
 }

@@ -1,12 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import HeroActionButton from "@/components/HeroActionButton";
+import { fadeUpVariant, getMotionValue } from "@/components/motion";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const shouldReduceMotion = useReducedMotion();
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -44,9 +47,21 @@ export default function HeroVideo() {
         playsInline
       />
 
-      <div className="absolute bottom-6 left-1/2 z-20 flex w-full max-w-full -translate-x-1/2 flex-col items-center gap-4 px-4 opacity-100 sm:px-6">
-        <div className="pointer-events-none flex w-full min-w-0 items-center justify-center">
-          <p
+      <motion.div
+        variants={fadeUpVariant}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.35 }}
+        className="absolute bottom-6 left-1/2 z-20 flex w-full max-w-full -translate-x-1/2 flex-col items-center gap-4 px-4 opacity-100 sm:px-6"
+      >
+        <motion.div
+          className="pointer-events-none flex w-full min-w-0 items-center justify-center"
+          initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 20 }, { opacity: 1, y: 0 })}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0) }}
+        >
+          <motion.p
             className="whitespace-nowrap text-center uppercase text-white"
             style={{
               fontFamily: "Bembo Std",
@@ -56,12 +71,23 @@ export default function HeroVideo() {
               lineHeight: 0.9,
               letterSpacing: "0",
             }}
+            initial={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: getMotionValue(shouldReduceMotion, 0.5, 0), delay: 0.1 }}
           >
             NEW | BRiDAL DRESSES
-          </p>
-        </div>
-        <HeroActionButton text="Explore" />
-      </div>
+          </motion.p>
+        </motion.div>
+        <motion.div
+          initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 12 }, { opacity: 1, y: 0 })}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: getMotionValue(shouldReduceMotion, 0.35, 0), delay: 0.15 }}
+        >
+          <HeroActionButton text="Explore" />
+        </motion.div>
+      </motion.div>
 
       <div className="absolute bottom-4 left-4 z-10 flex items-center gap-3">
         <button

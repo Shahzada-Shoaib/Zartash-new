@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
 
 type CollectionBanner = {
   title: string;
@@ -28,9 +32,22 @@ const descriptionStyle = {
 };
 
 export default function CollectionPageLayout({ banners }: CollectionPageLayoutProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <main className="bg-zinc-50">
+      <motion.div
+        variants={staggerContainerVariant}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+      >
       {banners.map((banner, index) => (
+        <motion.div key={`${banner.title}-${index}`} variants={fadeUpVariant}>
+        <motion.div
+          whileHover={getMotionValue(shouldReduceMotion, { y: -3 }, { y: 0 })}
+          transition={{ duration: getMotionValue(shouldReduceMotion, 0.25, 0) }}
+        >
         <Link
           key={`${banner.title}-${index}`}
           href={banner.href}
@@ -45,12 +62,16 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
             sizes="100vw"
           />
           <div className="absolute inset-0 bg-black/35" />
-          <div
+          <motion.div
             className={`absolute inset-0 z-10 flex items-end pb-[clamp(20px,2.1vw,40px)] ${
               index === 0
                 ? "justify-end pr-[clamp(20px,5.07vw,97px)]"
                 : "justify-start pl-[clamp(20px,5.07vw,97px)]"
             }`}
+            initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 1, y: 0 })}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.45 }}
+            transition={{ duration: getMotionValue(shouldReduceMotion, 0.42, 0), delay: 0.08 }}
           >
             <h1
               className="text-center text-white uppercase"
@@ -68,13 +89,23 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
             >
               <span className="transition hover:text-zinc-200">{banner.title}</span>
             </h1>
-          </div>
+          </motion.div>
         </Link>
+        </motion.div>
+        </motion.div>
       ))}
+      </motion.div>
       <section className="px-4 py-[clamp(38px,6vw,65px)]">
-        <p className="mx-auto max-w-[1000px] text-black" style={descriptionStyle}>
+        <motion.p
+          className="mx-auto max-w-[1000px] text-black"
+          style={descriptionStyle}
+          initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 16 }, { opacity: 1, y: 0 })}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.7 }}
+          transition={{ duration: getMotionValue(shouldReduceMotion, 0.35, 0) }}
+        >
           {descriptionText}
-        </p>
+        </motion.p>
       </section>
     </main>
   );

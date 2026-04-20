@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import CollectionsMenu from "@/components/CollectionsMenu";
+import { getMotionValue } from "@/components/motion";
 
 const STORE_MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=ZARTASH+Couture";
@@ -28,25 +32,33 @@ function LocationIcon({ className }: { className?: string }) {
 }
 
 export default function Header({ translucent = false }: HeaderProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <header
       className={`sticky top-0 z-50 w-full ${translucent ? "bg-black/40" : "bg-black"}`}
     >
       <div className="grid w-full grid-cols-3 items-center px-[10px] py-4">
         <div className="flex justify-start">
-          <a
+          <motion.a
             href={STORE_MAPS_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded p-2 text-zinc-100 transition hover:text-white"
             aria-label="Store location on Google Maps"
+            whileHover={getMotionValue(shouldReduceMotion, { y: -2 }, { y: 0 })}
+            whileTap={getMotionValue(shouldReduceMotion, { scale: 0.96 }, { scale: 1 })}
           >
             <LocationIcon className="h-6 w-6 shrink-0" />
-          </a>
+          </motion.a>
         </div>
 
         <div className="flex min-w-0 justify-center">
-          <Link href="/" aria-label="Zartash home" className="inline-flex shrink-0">
+          <motion.div
+            whileHover={getMotionValue(shouldReduceMotion, { scale: 1.02 }, { scale: 1 })}
+            transition={{ duration: getMotionValue(shouldReduceMotion, 0.22, 0) }}
+          >
+            <Link href="/" aria-label="Zartash home" className="inline-flex shrink-0">
             <Image
               src="/zartash-logo.webp"
               alt="Zartash logo"
@@ -55,7 +67,8 @@ export default function Header({ translucent = false }: HeaderProps) {
               priority
               style={{ width: "190px", height: "auto" }}
             />
-          </Link>
+            </Link>
+          </motion.div>
         </div>
 
         <div className="flex justify-end">
