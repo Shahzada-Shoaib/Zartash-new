@@ -53,7 +53,7 @@ export default function Footer() {
           className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-14"
           variants={fadeUpVariant}
         >
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+          <div className="grid grid-cols-2 gap-5 sm:gap-6">
             <FooterColumn title="Collections" links={collectionLinks} />
             <FooterColumn title="Follow Us" links={socialLinks} />
           </div>
