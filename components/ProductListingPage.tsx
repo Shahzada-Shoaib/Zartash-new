@@ -300,7 +300,7 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
 
               <button
                 type="button"
-                className="mt-5 inline-flex items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white transition hover:bg-white hover:text-black md:mt-auto"
+                className="mt-5 inline-flex items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white transition hover:bg-black hover:text-white md:mt-auto"
               >
                 Book Now
               </button>
