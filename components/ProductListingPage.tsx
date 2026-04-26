@@ -6,12 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
+import type { ProductListingItem } from "@/lib/data/catalog";
 
-export type Product = {
-  id: string;
-  imageSrc: string;
-  hoverImageSrc?: string;
-};
+export type Product = ProductListingItem;
 
 export type ProductListingPageData = {
   /** Supports `as const` product lists from route files. */
@@ -30,6 +27,10 @@ function formatProductName(id: string) {
     .join(" ");
 }
 
+function displayName(product: Product) {
+  return product.name?.trim() || formatProductName(product.id);
+}
+
 export default function ProductListingPage({ pageData }: ProductListingPageProps) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -38,10 +39,19 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
 
   const modalImages = useMemo(() => {
     if (!selectedProduct) return [];
-    const unique = [selectedProduct.imageSrc, selectedProduct.hoverImageSrc].filter(
-      (value, index, list): value is string => Boolean(value) && list.indexOf(value) === index,
-    );
-    return unique;
+    const ordered: string[] = [];
+    const seen = new Set<string>();
+    const push = (url: string | undefined) => {
+      if (!url || seen.has(url)) return;
+      seen.add(url);
+      ordered.push(url);
+    };
+    push(selectedProduct.imageSrc);
+    push(selectedProduct.hoverImageSrc);
+    for (const url of selectedProduct.gallerySrcs ?? []) {
+      push(url);
+    }
+    return ordered;
   }, [selectedProduct]);
 
   const safeActiveIndex =
@@ -95,7 +105,7 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
               <motion.article key={product.id} className="group" variants={fadeUpVariant}>
                 <button
                   type="button"
-                  aria-label={`Open details for ${formatProductName(product.id)}`}
+                  aria-label={`Open details for ${displayName(product)}`}
                   className="relative w-full text-left"
                   onClick={() => {
                     setSelectedProduct(product);
@@ -105,14 +115,14 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                   <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-zinc-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:-translate-y-0.5 group-focus-within:-translate-y-0.5">
                     <Image
                       src={product.imageSrc}
-                      alt={`${product.id} image`}
+                      alt={`${displayName(product)} image`}
                       fill
                       className="object-cover transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-[1.03] group-focus-within:scale-[1.03]"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
                     />
                     <Image
                       src={product.hoverImageSrc ?? product.imageSrc}
-                      alt={`${product.id} detail image`}
+                      alt={`${displayName(product)} detail image`}
                       fill
                       className="object-cover opacity-0 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
@@ -126,11 +136,11 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                         <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white/80 transition-transform delay-200 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-x-100 group-focus-within:scale-x-100" />
                         <span className="absolute inset-y-0 left-0 w-px origin-bottom scale-y-0 bg-white/80 transition-transform delay-300 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-y-100 group-focus-within:scale-y-100" />
                         <Image
-                          src="/zartash-logo.webp"
+                          src="/logo.webp"
                           alt="Zartash logo"
                           width={520}
                           height={148}
-                          className="h-auto w-[min(95%,36rem)]"
+                          className="h-auto w-[min(82%,28rem)]"
                         />
                       </div>
                     </div>
@@ -139,6 +149,11 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
               </motion.article>
             ))}
           </motion.div>
+          {pageData.products.length === 0 ? (
+            <p className="mt-12 text-center text-sm uppercase tracking-[0.18em] text-zinc-500">
+              Coming soon
+            </p>
+          ) : null}
         </section>
       </main>
       <AnimatePresence>
@@ -164,7 +179,7 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
           <motion.section
             role="dialog"
             aria-modal="true"
-            aria-label={`${formatProductName(selectedProduct.id)} details`}
+            aria-label={`${displayName(selectedProduct)} details`}
             className="relative mx-auto flex h-full max-h-[min(92vh,860px)] w-full max-w-5xl flex-col overflow-y-auto rounded-3xl border border-white/20 bg-zinc-950/45 shadow-[0_25px_80px_rgba(0,0,0,0.55)] ring-1 ring-white/10 backdrop-blur-2xl supports-[backdrop-filter]:bg-zinc-950/35 md:flex-row md:overflow-hidden"
             initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 18, scale: 0.99 }, { opacity: 1, y: 0, scale: 1 })}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -196,10 +211,10 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                     <div key={`${selectedProduct.id}-mobile-${src}-${index}`} className="relative min-w-full snap-start">
                       <Image
                         src={src}
-                        alt={`${selectedProduct.id} preview ${index + 1}`}
+                        alt={`${displayName(selectedProduct)} preview ${index + 1}`}
                         fill
                         sizes="100vw"
-                        className="object-cover"
+                        className="object-contain bg-black"
                         priority={index === 0}
                       />
                     </div>
@@ -218,10 +233,10 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                   >
                     <Image
                       src={currentImage}
-                      alt={`${selectedProduct.id} preview`}
+                      alt={`${displayName(selectedProduct)} preview`}
                       fill
                       sizes="(min-width: 768px) 58vw, 100vw"
-                      className="object-cover"
+                      className="object-contain bg-black"
                       priority
                     />
                   </motion.div>
@@ -263,17 +278,17 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                 className="mt-1 text-[10px] uppercase tracking-[0.35em] text-zinc-300"
                 style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
               >
-                Zartash Couture
+                {selectedProduct.detailsEyebrow?.trim() || "Zartash Couture"}
               </p>
               <h2 className="mt-2 font-serif text-3xl uppercase tracking-wide text-white">
-                {formatProductName(selectedProduct.id)}
+                {displayName(selectedProduct)}
               </h2>
               <p className="mt-1 text-sm uppercase tracking-[0.18em] text-zinc-300">
-                Made to measure
+                {selectedProduct.detailsTagline?.trim() || "Made to measure"}
               </p>
               <p className="mt-3 text-sm leading-6 text-zinc-200/90">
-                Signature tailoring, hand-finished details, and couture-level fabric work crafted for
-                timeless elegance.
+                {selectedProduct.description?.trim() ||
+                  "Signature tailoring, hand-finished details, and couture-level fabric work crafted for timeless elegance."}
               </p>
 
               <div className="mt-4 hidden gap-2.5 md:flex">
@@ -292,7 +307,7 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                         isActive ? "border-white shadow-[0_0_0_1px_rgba(255,255,255,0.5)]" : "border-white/25"
                       }`}
                     >
-                      <Image src={src} alt={`${selectedProduct.id} thumbnail`} fill className="object-cover" />
+                      <Image src={src} alt={`${displayName(selectedProduct)} thumbnail`} fill className="object-cover" />
                     </button>
                   );
                 })}
@@ -300,9 +315,9 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
 
               <button
                 type="button"
-                className="mt-5 inline-flex items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white transition hover:bg-black hover:text-white md:mt-auto"
+                className="mt-5 inline-flex cursor-default items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white md:mt-auto"
               >
-                Book Now
+                Book now
               </button>
             </div>
           </motion.section>

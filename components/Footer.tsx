@@ -59,27 +59,6 @@ export default function Footer() {
           </div>
 
           <section className="flex w-full flex-col items-start text-left lg:max-w-md lg:justify-self-end">
-            <div className="w-full max-w-full">
-              <h2
-                className="text-[11px] uppercase tracking-[0.28em] text-white"
-                style={{
-                  fontFamily: "__bembo_669b76",
-                  fontWeight: 500,
-                  fontStyle: "normal",
-                  lineHeight: "14px",
-                }}
-              >
-                <span className="inline-flex flex-nowrap items-center justify-start gap-x-2 px-0 py-2">
-                  <span className="leading-[14px]">Subscribe to the Newsletter</span>
-                  <span
-                    className="inline-flex shrink-0 -translate-y-[0.14em] items-center justify-center font-sans text-[30px] leading-none text-white"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                </span>
-              </h2>
-            </div>
             <div className="mt-3 flex w-full flex-col items-start gap-3">
               <a
                 href="tel:+9203155112223"
@@ -111,16 +90,24 @@ export default function Footer() {
                 </span>
               </a>
 
-              <div className="relative h-[117px] w-full max-w-[207px] overflow-hidden">
-                <iframe
-                  title="Zartash Couture on Google Maps"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3401.5438144247487!2d74.35060229999999!3d31.509220699999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391905659b4e8555%3A0x45ac9969d6c07765!2sZARTASH%20Couture!5e0!3m2!1sen!2s!4v1776369737936!5m2!1sen!2s"
-                  className="h-full w-full border-0"
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
+              <a
+                href="https://maps.google.com/?q=ZARTASH+Couture+Lahore"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-zinc-300 transition hover:text-white"
+                style={bodyTypography}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 shrink-0"
+                  fill="currentColor"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M12 2a7 7 0 0 0-7 7c0 5.1 7 13 7 13s7-7.9 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
+                </svg>
+                <span>View location on map</span>
+              </a>
             </div>
           </section>
         </motion.div>

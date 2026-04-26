@@ -9,7 +9,7 @@ const collectionBanners = [
   { title: "Signature", imageSrc: "/home-page/signature.JPG", href: "/signature" },
   { title: "Classic", imageSrc: "/home-page/RON03975.JPG", href: "/classic" },
   { title: "Heritage", imageSrc: "/home-page/bridal heritage.JPG", href: "/heritage" },
-  { title: "Florence", imageSrc: "/home-page/RON03975.JPG", href: "/florence" },
+  { title: "Florence", imageSrc: "/home-page/DSCF2566.png", href: "/florence" },
 ];
 
 export default function Home() {

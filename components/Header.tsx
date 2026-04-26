@@ -60,7 +60,7 @@ export default function Header({ translucent = false }: HeaderProps) {
           >
             <Link href="/" aria-label="Zartash home" className="inline-flex shrink-0">
             <Image
-              src="/zartash-logo.webp"
+              src="/logo.webp"
               alt="Zartash logo"
               width={190}
               height={54}
