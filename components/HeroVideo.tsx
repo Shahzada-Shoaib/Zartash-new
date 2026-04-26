@@ -12,7 +12,7 @@ export default function HeroVideo() {
   return (
     <section
       aria-label="Hero video"
-      className="relative h-[clamp(360px,64vw,1231px)] w-full overflow-hidden bg-black"
+      className="relative h-[100svh] w-full overflow-hidden bg-black sm:h-[clamp(360px,64vw,1231px)]"
     >
       <video
         ref={videoRef}

@@ -21,7 +21,7 @@ export default function SignatureBanner({
   return (
     <motion.section
       aria-label={`${title} collection banner`}
-      className="relative h-[clamp(420px,62vw,1201px)] w-full overflow-hidden"
+      className="relative h-[100svh] w-full overflow-hidden sm:h-[clamp(420px,62vw,1201px)]"
       initial={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, amount: 0.3 }}
@@ -45,7 +45,7 @@ export default function SignatureBanner({
         viewport={{ once: true, amount: 0.45 }}
         transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0), delay: 0.08 }}
       >
-        <div className="pointer-events-none flex h-[36px] w-[468px] items-center justify-center">
+        <div className="pointer-events-none flex h-[36px] w-[min(90vw,468px)] items-center justify-center">
           <motion.p
             className="text-white"
             style={{
