@@ -11,8 +11,8 @@ type AdminDashboardShellProps = {
 };
 
 const tabs: { id: AdminTab; label: string }[] = [
-  { id: "collections", label: "Collections" },
-  { id: "subcategories", label: "Subcategories" },
+  // { id: "collections", label: "Collections" },
+  // { id: "subcategories", label: "Subcategories" },
   { id: "products", label: "Products" },
 ];
 
@@ -21,7 +21,7 @@ export default function AdminDashboardShell({
   subcategoriesContent,
   productsContent,
 }: AdminDashboardShellProps) {
-  const [activeTab, setActiveTab] = useState<AdminTab>("collections");
+  const [activeTab, setActiveTab] = useState<AdminTab>("products");
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row">
