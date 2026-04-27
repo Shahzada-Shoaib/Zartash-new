@@ -62,7 +62,7 @@ export default function HeroVideo() {
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: getMotionValue(shouldReduceMotion, 0.35, 0), delay: 0.15 }}
         >
-          <HeroActionButton text="Explore" />
+          <HeroActionButton text="About us" href="/about" />
         </motion.div>
       </motion.div>
 
