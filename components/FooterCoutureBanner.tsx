@@ -8,14 +8,14 @@ export default function FooterCoutureBanner() {
 
   return (
     <motion.section
-      className="bg-white px-4 py-[clamp(6rem,15.67vw,18.75rem)] text-black sm:px-8 lg:px-12"
+      className="bg-white px-4 py-6 text-black sm:px-8 lg:px-12"
       initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 1, y: 0 })}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.45 }}
       transition={{ duration: getMotionValue(shouldReduceMotion, 0.5, 0) }}
     >
       <motion.p
-        className="mx-auto flex  items-center justify-center text-balance text-center uppercase"
+        className="mx-auto flex  items-center justify-center text-balance text-center"
         style={{
           fontFamily: "Bembo",
           fontWeight: 500,
@@ -29,8 +29,8 @@ export default function FooterCoutureBanner() {
         viewport={{ once: true, amount: 0.5 }}
         transition={{ duration: getMotionValue(shouldReduceMotion, 0.5, 0), delay: 0.08 }}
       >
-        &quot;Zartash Couture where every collection converges <br /> into timeless elegance,
-        crafted for those who wear <br /> luxury as a language&quot;
+        &quot;Zartash Couture where every collection converges into timeless elegance,<br/>
+        crafted for those who wear luxury as a language&quot;
       </motion.p>
     </motion.section>
   );

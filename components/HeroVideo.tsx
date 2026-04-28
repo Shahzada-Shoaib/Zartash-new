@@ -17,7 +17,7 @@ export default function HeroVideo() {
       <video
         ref={videoRef}
         className="h-full w-full object-cover"
-        src="/Zartash%20New%20Banner.mp4"
+        src="/hero-video.mp4"
         autoPlay
         muted
         loop
@@ -38,7 +38,7 @@ export default function HeroVideo() {
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0) }}
         >
-          <motion.p
+          {/* <motion.p
             className="whitespace-nowrap text-center uppercase text-white"
             style={{
               fontFamily: "Bembo Std",
@@ -54,7 +54,7 @@ export default function HeroVideo() {
             transition={{ duration: getMotionValue(shouldReduceMotion, 0.5, 0), delay: 0.1 }}
           >
             NEW | BRiDAL DRESSES
-          </motion.p>
+          </motion.p> */}
         </motion.div>
         <motion.div
           initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 12 }, { opacity: 1, y: 0 })}

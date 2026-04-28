@@ -129,21 +129,6 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                     />
                     <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,rgba(255,255,255,0)_35%,rgba(255,255,255,0.22)_50%,rgba(255,255,255,0)_65%)] opacity-0 transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100" />
                     <div className="pointer-events-none absolute inset-0 ring-1 ring-black/0 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:ring-black/10 group-focus-within:ring-black/10" />
-                    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-0 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100">
-                      <div className="relative flex h-[75%] w-[75%] max-h-[75%] max-w-[75%] items-center justify-center bg-black/50">
-                        <span className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-white/80 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-x-100 group-focus-within:scale-x-100" />
-                        <span className="absolute inset-y-0 right-0 w-px origin-top scale-y-0 bg-white/80 transition-transform delay-100 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-y-100 group-focus-within:scale-y-100" />
-                        <span className="absolute inset-x-0 bottom-0 h-px origin-right scale-x-0 bg-white/80 transition-transform delay-200 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-x-100 group-focus-within:scale-x-100" />
-                        <span className="absolute inset-y-0 left-0 w-px origin-bottom scale-y-0 bg-white/80 transition-transform delay-300 duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-y-100 group-focus-within:scale-y-100" />
-                        <Image
-                          src="/logo.webp"
-                          alt="Zartash logo"
-                          width={520}
-                          height={148}
-                          className="h-auto w-[min(82%,28rem)]"
-                        />
-                      </div>
-                    </div>
                   </div>
                 </button>
               </motion.article>

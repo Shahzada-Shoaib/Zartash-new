@@ -15,7 +15,7 @@ const COLLECTIONS = [
 const linkTypography = {
   fontWeight: 500,
   fontStyle: "normal" as const,
-  fontSize: "clamp(1.75rem, 4.2vw, 3.25rem)",
+  fontSize: "clamp(1rem, 1-5vw, 1.5rem)",
   lineHeight: 1.15,
   letterSpacing: "0.04em",
   textTransform: "uppercase" as const,

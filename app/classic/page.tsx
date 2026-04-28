@@ -5,8 +5,8 @@ import { getCollectionBanners } from "@/lib/data/catalog";
 
 export default async function ClassicPage() {
   const fallbackBanners = [
-    { title: "Bridal", imageSrc: "/home-page/RON03975.JPG", href: "/classic/bridal" },
-    { title: "Formal", imageSrc: "/home-page/signature.JPG", href: "/classic/formal" },
+    { title: "Bridal", imageSrc: "/DSC067912.png", href: "/classic/bridal" },
+    { title: "Formal", imageSrc: "/DSC070271.png", href: "/classic/formal" },
   ];
   const banners = await getCollectionBanners("classic", fallbackBanners);
 

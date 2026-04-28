@@ -6,10 +6,10 @@ import HeroVideo from "@/components/HeroVideo";
 import SignatureBanner from "@/components/SignatureBanner";
 
 const collectionBanners = [
-  { title: "Signature", imageSrc: "/home-page/signature.JPG", href: "/signature" },
-  { title: "Classic", imageSrc: "/home-page/RON03975.JPG", href: "/classic" },
-  { title: "Heritage", imageSrc: "/home-page/bridal heritage.JPG", href: "/heritage" },
-  { title: "Florence", imageSrc: "/home-page/DSCF2566.png", href: "/florence" },
+  { title: "Signature", imageSrc: "/home-page/signature.avif", href: "/signature" },
+  { title: "Classic", imageSrc: "/home-page/classic.jpg", href: "/classic" },
+  { title: "Heritage", imageSrc: "/home-page/heritage.jpg", href: "/heritage" },
+  { title: "Florence", imageSrc: "/home-page/Florence.jpg", href: "/florence" },
 ];
 
 export default function Home() {

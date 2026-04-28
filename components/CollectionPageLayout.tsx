@@ -28,7 +28,7 @@ const descriptionStyle = {
   letterSpacing: "clamp(0.03rem, 0.063vw, 0.075rem)",
   textAlign: "center" as const,
   verticalAlign: "middle" as const,
-  textTransform: "uppercase" as const,
+  // textTransform: "uppercase" as const,
 };
 
 export default function CollectionPageLayout({ banners }: CollectionPageLayoutProps) {
@@ -63,7 +63,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
           />
           <div className="absolute inset-0 bg-black/35" />
           <motion.div
-            className={`absolute inset-0 z-10 flex items-end pb-[clamp(20px,2.1vw,40px)] ${
+            className={`absolute inset-0 z-10 flex items-center ${
               index === 0
                 ? "justify-end pr-[clamp(20px,5.07vw,97px)]"
                 : "justify-start pl-[clamp(20px,5.07vw,97px)]"
@@ -79,12 +79,12 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
                 fontFamily: "Bembo",
                 fontWeight: 500,
                 fontStyle: "normal",
-                fontSize: "clamp(2.5rem, 6.69vw, 8rem)",
-                lineHeight: "clamp(1.5rem, 1.52vw, 1.8125rem)",
+                fontSize: "clamp(1.75rem, 4.8vw, 5rem)",
+                lineHeight: "clamp(1rem, 1vw, 1.8125rem)",
                 letterSpacing: "clamp(0.025rem, 0.063vw, 0.075rem)",
                 textAlign: "center",
                 verticalAlign: "middle",
-                textTransform: "uppercase",
+
               }}
             >
               <span className="transition hover:text-zinc-200">{banner.title}</span>
@@ -95,7 +95,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
         </motion.div>
       ))}
       </motion.div>
-      <section className="px-4 py-[clamp(38px,6vw,65px)]">
+      <section className="px-4 py-4">
         <motion.p
           className="mx-auto max-w-[1000px] text-black"
           style={descriptionStyle}
