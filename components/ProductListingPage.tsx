@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
+import { getMotionValue } from "@/components/motion";
 import type { ProductListingItem } from "@/lib/data/catalog";
 
 export type Product = ProductListingItem;
@@ -94,15 +94,9 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
         <section className="mx-auto w-full max-w-[1400px]">
 
 
-          <motion.div
-            className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-            variants={staggerContainerVariant}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.18 }}
-          >
-            {pageData.products.map((product) => (
-              <motion.article key={product.id} className="group" variants={fadeUpVariant}>
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {pageData.products.map((product, index) => (
+              <article key={product.id} className="group">
                 <button
                   type="button"
                   aria-label={`Open details for ${displayName(product)}`}
@@ -112,28 +106,30 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
                     setActiveImageIndex(0);
                   }}
                 >
-                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-zinc-100 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:-translate-y-0.5 group-focus-within:-translate-y-0.5">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-zinc-100">
                     <Image
                       src={product.imageSrc}
                       alt={`${displayName(product)} image`}
                       fill
-                      className="object-cover transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-[1.03] group-focus-within:scale-[1.03]"
+                      className="object-cover"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
+                      priority={index < 4}
                     />
                     <Image
                       src={product.hoverImageSrc ?? product.imageSrc}
                       alt={`${displayName(product)} detail image`}
                       fill
-                      className="object-cover opacity-0 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100"
+                      className="object-cover opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
+                      loading={index < 4 ? "eager" : "lazy"}
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,rgba(255,255,255,0)_35%,rgba(255,255,255,0.22)_50%,rgba(255,255,255,0)_65%)] opacity-0 transition duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:opacity-100 group-focus-within:opacity-100" />
-                    <div className="pointer-events-none absolute inset-0 ring-1 ring-black/0 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:ring-black/10 group-focus-within:ring-black/10" />
+                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,rgba(255,255,255,0)_35%,rgba(255,255,255,0.22)_50%,rgba(255,255,255,0)_65%)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" />
+                    <div className="pointer-events-none absolute inset-0 ring-1 ring-black/0 group-hover:ring-black/10 group-focus-within:ring-black/10" />
                   </div>
                 </button>
-              </motion.article>
+              </article>
             ))}
-          </motion.div>
+          </div>
           {pageData.products.length === 0 ? (
             <p className="mt-12 text-center text-sm uppercase tracking-[0.18em] text-zinc-500">
               Coming soon
