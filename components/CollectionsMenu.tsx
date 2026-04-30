@@ -12,15 +12,6 @@ const COLLECTIONS = [
   { label: "Florence", href: "/florence" },
 ] as const;
 
-const linkTypography = {
-  fontWeight: 500,
-  fontStyle: "normal" as const,
-  fontSize: "clamp(1rem, 1-5vw, 1.5rem)",
-  lineHeight: 1.15,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase" as const,
-};
-
 export default function CollectionsMenu() {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -106,7 +97,7 @@ export default function CollectionsMenu() {
               role="dialog"
               aria-modal="true"
               aria-label="Collections"
-              className="absolute inset-0 z-10 flex flex-col bg-black text-white md:inset-y-0 md:left-auto md:right-0 md:w-full md:max-w-md md:border-l md:border-white/10"
+              className="absolute inset-0 z-10 flex flex-col bg-black text-white md:inset-y-0 md:left-auto md:right-0 md:w-full md:max-w-[300px] md:border-l md:border-white/10"
               onClick={(e) => e.stopPropagation()}
               initial={getMotionValue(shouldReduceMotion, { x: "100%" }, { x: 0 })}
               animate={{ x: 0 }}
@@ -123,16 +114,19 @@ export default function CollectionsMenu() {
                 <button
                   ref={closeRef}
                   type="button"
-                  className="rounded border border-white/20 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-zinc-200 transition hover:bg-white/10"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded text-zinc-200 transition hover:bg-white/10 hover:text-white"
                   aria-label="Close menu"
                   onClick={close}
                 >
-                  Close
+                  <span className="relative h-6 w-6" aria-hidden="true">
+                    <span className="absolute left-0 top-1/2 h-0.5 w-6 -translate-y-1/2 rotate-45 bg-current" />
+                    <span className="absolute left-0 top-1/2 h-0.5 w-6 -translate-y-1/2 -rotate-45 bg-current" />
+                  </span>
                 </button>
               </header>
 
               <motion.nav
-                className="flex flex-1 flex-col justify-center gap-2 px-6"
+                className="flex flex-1 flex-col justify-start gap-3 px-5 pt-6"
                 aria-label="Collection pages"
                 initial={getMotionValue(shouldReduceMotion, {}, { opacity: 1 })}
                 animate={{ transition: { staggerChildren: getMotionValue(shouldReduceMotion, 0.06, 0) } }}
@@ -146,8 +140,8 @@ export default function CollectionsMenu() {
                   >
                     <Link
                       href={item.href}
-                      className="font-serif block w-full border-b border-white/10 py-3 text-center text-white transition hover:bg-white/5"
-                      style={linkTypography}
+                      className="block py-1 text-left text-[13px] uppercase tracking-[0.35em] text-zinc-400 transition hover:text-white"
+                      style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
                       onClick={close}
                     >
                       {item.label}
