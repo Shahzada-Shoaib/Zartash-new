@@ -1,9 +1,5 @@
-"use client";
-
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import HeroActionButton from "@/components/HeroActionButton";
-import { getMotionValue } from "@/components/motion";
 
 type SignatureBannerProps = {
   title: string;
@@ -16,16 +12,10 @@ export default function SignatureBanner({
   imageSrc,
   href,
 }: SignatureBannerProps) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
-    <motion.section
+    <section
       aria-label={`${title} collection banner`}
       className="relative h-[100svh] w-full overflow-hidden sm:h-[clamp(420px,62vw,1201px)]"
-      initial={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: getMotionValue(shouldReduceMotion, 0.5, 0) }}
     >
       <Image
         src={imageSrc}
@@ -38,15 +28,11 @@ export default function SignatureBanner({
 
       <div className="absolute inset-0 bg-black/50" />
 
-      <motion.div
+      <div
         className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-4"
-        initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 20 }, { opacity: 1, y: 0 })}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.45 }}
-        transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0), delay: 0.08 }}
       >
         <div className="pointer-events-none flex h-[36px] w-[min(90vw,468px)] items-center justify-center">
-          <motion.p
+          <p
             className="text-white"
             style={{
               fontFamily: "__bembo_669b76",
@@ -59,23 +45,14 @@ export default function SignatureBanner({
               verticalAlign: "middle",
               textTransform: "uppercase",
             }}
-            initial={getMotionValue(shouldReduceMotion, { opacity: 0 }, { opacity: 1 })}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.45 }}
-            transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0), delay: 0.12 }}
           >
             {title}
-          </motion.p>
+          </p>
         </div>
-        <motion.div
-          initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 10 }, { opacity: 1, y: 0 })}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.45 }}
-          transition={{ duration: getMotionValue(shouldReduceMotion, 0.35, 0), delay: 0.16 }}
-        >
+        <div>
           <HeroActionButton text="Explore" href={href} />
-        </motion.div>
-      </motion.div>
-    </motion.section>
+        </div>
+      </div>
+    </section>
   );
 }

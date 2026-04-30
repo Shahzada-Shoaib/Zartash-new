@@ -16,19 +16,21 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-zinc-50 font-sans">
       <Header translucent />
-      <section className="relative z-0 -mt-[5.5rem]">
-        <HeroVideo />
-      </section>
-      <Collections />
-      {collectionBanners.map((banner) => (
-        <SignatureBanner
-          key={banner.title}
-          title={banner.title}
-          imageSrc={banner.imageSrc}
-          href={banner.href}
-        />
-      ))}
-      <FooterCoutureBanner />
+      <main>
+        <section className="relative z-0 -mt-[5.5rem]">
+          <HeroVideo />
+        </section>
+        <Collections />
+        {collectionBanners.map((banner) => (
+          <SignatureBanner
+            key={banner.title}
+            title={banner.title}
+            imageSrc={banner.imageSrc}
+            href={banner.href}
+          />
+        ))}
+        <FooterCoutureBanner />
+      </main>
       <Footer />
     </div>
   );

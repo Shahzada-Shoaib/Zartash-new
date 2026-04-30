@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import HeroActionButton from "@/components/HeroActionButton";
 import { fadeUpVariant, getMotionValue } from "@/components/motion";
 
 export default function HeroVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -15,9 +13,9 @@ export default function HeroVideo() {
       className="relative h-[100svh] w-full overflow-hidden bg-black sm:h-[clamp(360px,64vw,1231px)]"
     >
       <video
-        ref={videoRef}
         className="h-full w-full object-cover"
         src="/hero-video.mp4"
+        preload="metadata"
         autoPlay
         muted
         loop
