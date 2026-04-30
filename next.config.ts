@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     // Cloudinary URLs are timing out in the built-in optimizer on this network,
     // so serve remote images directly.
-    unoptimized: true,
+    unoptimized: false,
     remotePatterns: [
       {
         protocol: "https",
