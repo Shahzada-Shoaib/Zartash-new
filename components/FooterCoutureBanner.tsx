@@ -1,6 +1,6 @@
 export default function FooterCoutureBanner() {
   return (
-    <section className="bg-white px-4 py-6 text-black sm:px-8 lg:px-12">
+    <section className="bg-white px-4 py-12 text-black sm:px-8 lg:px-12">
       <p
         className="mx-auto flex  items-center justify-center text-balance text-center"
         style={{

@@ -95,7 +95,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
         </motion.div>
       ))}
       </motion.div>
-      <section className="px-4 py-4">
+      <section className="px-4 py-10">
         <motion.p
           className="mx-auto max-w-[1000px] text-black"
           style={descriptionStyle}
