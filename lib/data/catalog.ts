@@ -167,7 +167,7 @@ export async function getCollectionBanners(
     imageSrc:
       subcategory.banner_image_url ??
       fallbackBySlug.get(subcategory.slug) ??
-      "/home-page/signature.JPG",
+      "/home-page/signature.avif",
     href: `/${collectionSlug}/${subcategory.slug}`,
   }));
 }
