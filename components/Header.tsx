@@ -65,6 +65,7 @@ export default function Header({ translucent = false }: HeaderProps) {
               width={190}
               height={54}
               priority
+              fetchPriority="high"
               style={{ width: "190px", height: "auto" }}
             />
             </Link>

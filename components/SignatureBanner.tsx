@@ -5,12 +5,16 @@ type SignatureBannerProps = {
   title: string;
   imageSrc: string;
   href?: string;
+  priority?: boolean;
+  quality?: number;
 };
 
 export default function SignatureBanner({
   title,
   imageSrc,
   href,
+  priority = false,
+  quality = 70,
 }: SignatureBannerProps) {
   return (
     <section
@@ -22,8 +26,10 @@ export default function SignatureBanner({
         alt={`${title} collection`}
         fill
         className="object-cover"
-        sizes="100vw"
-        priority={false}
+        sizes="(max-width: 640px) 100vw, (max-width: 1200px) 90vw, 1440px"
+        priority={priority}
+        quality={quality}
+        fetchPriority={priority ? "high" : undefined}
       />
 
       <div className="absolute inset-0 bg-black/50" />

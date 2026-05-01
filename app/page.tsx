@@ -15,18 +15,21 @@ const collectionBanners = [
 export default function Home() {
   return (
     <div className="min-h-screen bg-zinc-50 font-sans">
+      <h1 className="sr-only">ZARTASH Couture — bridal and couture in Lahore</h1>
       <Header translucent />
       <main>
         <section className="relative z-0 -mt-[5.5rem]">
           <HeroVideo />
         </section>
         <Collections />
-        {collectionBanners.map((banner) => (
+        {collectionBanners.map((banner, index) => (
           <SignatureBanner
             key={banner.title}
             title={banner.title}
             imageSrc={banner.imageSrc}
             href={banner.href}
+            priority={index === 0}
+            quality={index === 0 ? 75 : 65}
           />
         ))}
         <FooterCoutureBanner />

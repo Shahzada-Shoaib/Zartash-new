@@ -15,6 +15,7 @@ export default function HeroVideo() {
       <video
         className="h-full w-full object-cover"
         src="/hero-video.mp4"
+        poster="/home-page/signature.avif"
         preload="metadata"
         autoPlay
         muted

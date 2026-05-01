@@ -19,16 +19,16 @@ const bodyTypography: CSSProperties = {
 } as CSSProperties;
 
 const collectionLinks = [
-  { label: "Signature", href: "#" },
-  { label: "Heritage", href: "#" },
-  { label: "Classic", href: "#" },
-  { label: "Florence", href: "#" },
-  { label: "Request an appointment", href: "#" },
+  { label: "Signature", href: "/signature" },
+  { label: "Heritage", href: "/heritage" },
+  { label: "Classic", href: "/classic" },
+  { label: "Florence", href: "/florence" },
+  { label: "Request an appointment", href: "/about" },
 ];
 
 const socialLinks = [
-  { label: "Facebook", href: "#" },
-  { label: "Instagram", href: "#" },
+  { label: "Facebook", href: "https://www.facebook.com/" },
+  { label: "Instagram", href: "https://www.instagram.com/" },
 ];
 
 export default function Footer() {
@@ -36,7 +36,7 @@ export default function Footer() {
 
   return (
     <motion.footer
-      className="bg-black text-zinc-200"
+      className="bg-black text-zinc-100"
       initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 1, y: 0 })}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -62,7 +62,7 @@ export default function Footer() {
             <div className="mt-3 flex w-full flex-col items-start gap-3">
               <a
                 href="tel:+9203155112223"
-                className="inline-flex items-center gap-2 text-zinc-300 transition hover:text-white"
+                className="inline-flex items-center gap-2 text-zinc-200 transition hover:text-white"
                 style={bodyTypography}
               >
                 <svg
@@ -94,7 +94,7 @@ export default function Footer() {
                 href="https://maps.google.com/?q=ZARTASH+Couture+Lahore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-zinc-300 transition hover:text-white"
+                className="inline-flex items-center gap-2 text-zinc-200 transition hover:text-white"
                 style={bodyTypography}
               >
                 <svg
@@ -114,7 +114,7 @@ export default function Footer() {
 
         <motion.div className="grid grid-cols-[1fr_auto_1fr] items-center pt-4 -mb-4" variants={fadeUpVariant}>
           <p
-            className="text-left text-zinc-500"
+            className="text-left text-zinc-400"
             style={{
               fontFamily: "__helvetica_973935",
               fontWeight: 400,
@@ -177,20 +177,26 @@ function FooterColumn({ title, links }: FooterColumnProps) {
       >
         {title}
       </h2>
-      <ul className="space-y-2.5 text-zinc-400" style={bodyTypography}>
-        {links.map((link) => (
-          <li key={link.label}>
-            <motion.a
-              href={link.href}
-              className="transition hover:text-white"
-              style={bodyTypography}
-              whileHover={{ x: 4 }}
-              transition={{ duration: 0.2 }}
-            >
-              {link.label}
-            </motion.a>
-          </li>
-        ))}
+      <ul className="space-y-2.5 text-zinc-300" style={bodyTypography}>
+        {links.map((link) => {
+          const external = link.href.startsWith("http");
+          return (
+            <li key={link.label}>
+              <motion.a
+                href={link.href}
+                className="transition hover:text-white"
+                style={bodyTypography}
+                whileHover={{ x: 4 }}
+                transition={{ duration: 0.2 }}
+                {...(external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+              >
+                {link.label}
+              </motion.a>
+            </li>
+          );
+        })}
       </ul>
     </motion.section>
   );

@@ -106,7 +106,7 @@ export default function CollectionsMenu() {
             >
               <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
                 <p
-                  className="text-[11px] uppercase tracking-[0.35em] text-zinc-400"
+                  className="text-[11px] uppercase tracking-[0.35em] text-zinc-300"
                   style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
                 >
                   Collections
@@ -140,7 +140,7 @@ export default function CollectionsMenu() {
                   >
                     <Link
                       href={item.href}
-                      className="block py-1 text-left text-[13px] uppercase tracking-[0.35em] text-zinc-400 transition hover:text-white"
+                      className="block py-1 text-left text-[13px] uppercase tracking-[0.35em] text-zinc-300 transition hover:text-white"
                       style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
                       onClick={close}
                     >
