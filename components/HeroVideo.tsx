@@ -64,7 +64,6 @@ export default function HeroVideo() {
         src={shouldLoadVideo ? "/hero-video.mp4" : undefined}
         poster={HERO_VIDEO_POSTER}
         preload={shouldLoadVideo ? "metadata" : "none"}
-        fetchPriority="low"
         autoPlay
         muted
         loop
