@@ -12,7 +12,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-ui);
   --font-serif: var(--font-display);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,5 +35,46 @@ body {
   }
   to {
     transform: rotate(0.5turn);
+  }
+}
+
+@keyframes footerBirdFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.footer-bird-float {
+  animation: footerBirdFloat 3.8s ease-in-out infinite;
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-overlay-fade-up {
+  animation: heroFadeUp 0.35s ease-out 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-bird-float,
+  .hero-overlay-fade-up {
+    animation: none;
+  }
+
+  .hero-overlay-fade-up {
+    opacity: 1;
+    transform: none;
   }
 }

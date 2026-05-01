@@ -26,7 +26,7 @@ export default function SignatureBanner({
         alt={`${title} collection`}
         fill
         className="object-cover"
-        sizes="(max-width: 640px) 100vw, (max-width: 1200px) 90vw, 1440px"
+        sizes="(max-width: 640px) 100vw, (max-width: 1200px) 100vw, 1440px"
         loading={priority ? "eager" : "lazy"}
         priority={priority}
         quality={quality}

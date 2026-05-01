@@ -1,9 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
 
 const bodyTypography: CSSProperties = {
   fontFamily:
@@ -14,7 +10,6 @@ const bodyTypography: CSSProperties = {
   lineHeight: "14.4px",
   letterSpacing: "0px",
   verticalAlign: "middle",
-  // Some browsers support this CSS property; harmless if not.
   leadingTrim: "none",
 } as CSSProperties;
 
@@ -32,27 +27,10 @@ const socialLinks = [
 ];
 
 export default function Footer() {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
-    <motion.footer
-      className="bg-black text-zinc-100"
-      initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 1, y: 0 })}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: getMotionValue(shouldReduceMotion, 0.45, 0) }}
-    >
-      <motion.div
-        className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12"
-        variants={staggerContainerVariant}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-      >
-        <motion.div
-          className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-14"
-          variants={fadeUpVariant}
-        >
+    <footer className="bg-black text-zinc-100">
+      <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12">
+        <div className="grid gap-8 border-b border-white/10 pb-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-14">
           <div className="grid grid-cols-2 gap-5 sm:gap-6">
             <FooterColumn title="Collections" links={collectionLinks} />
             <FooterColumn title="Follow Us" links={socialLinks} />
@@ -62,7 +40,7 @@ export default function Footer() {
             <div className="mt-3 flex w-full flex-col items-start gap-3">
               <a
                 href="tel:+9203155112223"
-                className="inline-flex items-center gap-2 text-zinc-200 transition hover:text-white"
+                className="inline-flex items-center gap-2 text-zinc-200 transition-colors hover:text-white"
                 style={bodyTypography}
               >
                 <svg
@@ -75,16 +53,18 @@ export default function Footer() {
                   <path d="M19.95 21c-9.37 0-16.95-7.58-16.95-16.95C3 3.47 3.47 3 4.05 3h3.7c.5 0 .93.35 1.03.84l.6 2.88c.08.37-.03.76-.3 1.03L7.2 9.63a13.53 13.53 0 0 0 7.17 7.17l1.88-1.88c.27-.27.66-.38 1.03-.3l2.88.6c.49.1.84.53.84 1.03v3.7c0 .58-.47 1.05-1.05 1.05Z" />
                 </svg>
                 <span
-                  style={{
-                    fontFamily: "Bembo",
-                    fontWeight: 500,
-                    fontStyle: "normal",
-                    fontSize: "16px",
-                    lineHeight: "18.4px",
-                    letterSpacing: "0px",
-                    verticalAlign: "middle",
-                    leadingTrim: "none",
-                  } as CSSProperties}
+                  style={
+                    {
+                      fontFamily: "Bembo",
+                      fontWeight: 500,
+                      fontStyle: "normal",
+                      fontSize: "16px",
+                      lineHeight: "18.4px",
+                      letterSpacing: "0px",
+                      verticalAlign: "middle",
+                      leadingTrim: "none",
+                    } as CSSProperties
+                  }
                 >
                   +92 315 5112223
                 </span>
@@ -94,7 +74,7 @@ export default function Footer() {
                 href="https://maps.google.com/?q=ZARTASH+Couture+Lahore"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-zinc-200 transition hover:text-white"
+                className="inline-flex items-center gap-2 text-zinc-200 transition-colors hover:text-white"
                 style={bodyTypography}
               >
                 <svg
@@ -110,35 +90,28 @@ export default function Footer() {
               </a>
             </div>
           </section>
-        </motion.div>
+        </div>
 
-        <motion.div className="grid grid-cols-[1fr_auto_1fr] items-center pt-4 -mb-4" variants={fadeUpVariant}>
+        <div className="-mb-4 grid grid-cols-[1fr_auto_1fr] items-center pt-4">
           <p
             className="text-left text-zinc-400"
-            style={{
-              fontFamily: "__helvetica_973935",
-              fontWeight: 400,
-              fontStyle: "normal",
-              fontSize: "10px",
-              lineHeight: "12px",
-              letterSpacing: "0px",
-              verticalAlign: "middle",
-              leadingTrim: "none",
-            } as CSSProperties}
+            style={
+              {
+                fontFamily: "__helvetica_973935",
+                fontWeight: 400,
+                fontStyle: "normal",
+                fontSize: "10px",
+                lineHeight: "12px",
+                letterSpacing: "0px",
+                verticalAlign: "middle",
+                leadingTrim: "none",
+              } as CSSProperties
+            }
           >
             © 2026 Zartash | All Rights Reserved
           </p>
 
-          <motion.div
-            className="pointer-events-none relative h-[38px] w-[46px] justify-self-center"
-            animate={{ y: [0, -2, 0] }}
-            transition={{
-              duration: getMotionValue(shouldReduceMotion, 3.8, 0),
-              repeat: Number.POSITIVE_INFINITY,
-              repeatType: "loop",
-              ease: "easeInOut",
-            }}
-          >
+          <div className="footer-bird-float pointer-events-none relative h-[38px] w-[46px] justify-self-center">
             <Image
               src="/bird.svg"
               alt="Zartash bird"
@@ -146,12 +119,12 @@ export default function Footer() {
               className="object-contain"
               sizes="46px"
             />
-          </motion.div>
+          </div>
 
           <div aria-hidden="true" />
-        </motion.div>
-      </motion.div>
-    </motion.footer>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -165,7 +138,7 @@ type FooterColumnProps = {
 
 function FooterColumn({ title, links }: FooterColumnProps) {
   return (
-    <motion.section className="space-y-4" variants={fadeUpVariant}>
+    <section className="space-y-4">
       <h2
         className="text-[11px] uppercase tracking-[0.28em] text-white"
         style={{
@@ -182,22 +155,18 @@ function FooterColumn({ title, links }: FooterColumnProps) {
           const external = link.href.startsWith("http");
           return (
             <li key={link.label}>
-              <motion.a
+              <a
                 href={link.href}
-                className="transition hover:text-white"
+                className="inline-block transition duration-200 ease-out hover:text-white motion-safe:hover:translate-x-1"
                 style={bodyTypography}
-                whileHover={{ x: 4 }}
-                transition={{ duration: 0.2 }}
-                {...(external
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >
                 {link.label}
-              </motion.a>
+              </a>
             </li>
           );
         })}
       </ul>
-    </motion.section>
+    </section>
   );
 }
