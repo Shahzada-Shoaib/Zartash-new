@@ -1,26 +1,69 @@
 "use client";
 
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import HeroActionButton from "@/components/HeroActionButton";
 import { fadeUpVariant, getMotionValue } from "@/components/motion";
 
 export default function HeroVideo() {
   const shouldReduceMotion = useReducedMotion();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+
+  useEffect(() => {
+    if (shouldReduceMotion) return;
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let idleId: number | undefined;
+
+    const loadVideo = () => setShouldLoadVideo(true);
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(loadVideo, { timeout: 1500 });
+    } else {
+      timeoutId = setTimeout(loadVideo, 800);
+    }
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (idleId && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, [shouldReduceMotion]);
+
+  useEffect(() => {
+    if (!shouldLoadVideo) return;
+    videoRef.current?.play().catch(() => {});
+  }, [shouldLoadVideo]);
 
   return (
     <section
       aria-label="Hero video"
       className="relative h-[100svh] w-full overflow-hidden bg-zinc-50 sm:h-[clamp(360px,64vw,1231px)]"
     >
+      <Image
+        src="/home-page/signature.avif"
+        alt="Zartash signature collection"
+        fill
+        preload
+        quality={70}
+        className={`object-cover transition-opacity duration-500 ${videoReady ? "opacity-0" : "opacity-100"}`}
+        sizes="100vw"
+      />
       <video
+        ref={videoRef}
         className="h-full w-full object-cover"
-        src="/hero-video.mp4"
+        src={shouldLoadVideo ? "/hero-video.mp4" : undefined}
         poster="/home-page/signature.avif"
-        preload="metadata"
+        preload={shouldLoadVideo ? "metadata" : "none"}
         autoPlay
         muted
         loop
         playsInline
+        onCanPlay={() => setVideoReady(true)}
       />
 
       <motion.div

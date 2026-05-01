@@ -29,7 +29,7 @@ export default function Home() {
             imageSrc={banner.imageSrc}
             href={banner.href}
             priority={index === 0}
-            quality={index === 0 ? 75 : 65}
+            quality={index === 0 ? 68 : 58}
           />
         ))}
         <FooterCoutureBanner />

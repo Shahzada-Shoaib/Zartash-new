@@ -27,9 +27,10 @@ export default function SignatureBanner({
         fill
         className="object-cover"
         sizes="(max-width: 640px) 100vw, (max-width: 1200px) 90vw, 1440px"
+        loading={priority ? "eager" : "lazy"}
         priority={priority}
         quality={quality}
-        fetchPriority={priority ? "high" : undefined}
+        fetchPriority={priority ? "high" : "low"}
       />
 
       <div className="absolute inset-0 bg-black/50" />
