@@ -51,11 +51,12 @@ export default function Header({ translucent = false }: HeaderProps) {
               <Image
                 src="/logo.png"
                 alt="Zartash logo"
-                width={190}
-                height={54}
+                width={320}
+                height={91}
                 priority
                 fetchPriority="high"
-                style={{ width: "190px", height: "auto" }}
+                sizes="(max-width: 639px) min(90vw, 320px), 190px"
+                className="h-auto w-[min(90vw,320px)] sm:w-[190px]"
               />
             </Link>
           </div>
