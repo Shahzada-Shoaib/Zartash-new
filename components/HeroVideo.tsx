@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import HeroActionButton from "@/components/HeroActionButton";
 
-const HERO_VIDEO_POSTER = "/home-page/video-thumbnail.png";
+const HERO_VIDEO_POSTER = "/home-page/video-thumbnail.webp";
 
 export default function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
