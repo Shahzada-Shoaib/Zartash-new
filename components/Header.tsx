@@ -30,7 +30,9 @@ function LocationIcon({ className }: { className?: string }) {
 export default function Header({ translucent = false }: HeaderProps) {
   return (
     <header
-      className={`sticky top-0 z-50 w-full ${translucent ? "bg-black/40" : "bg-black"}`}
+      className={`sticky top-0 z-50 w-full transition-colors duration-300 ease-out ${
+        translucent ? "bg-black/40" : "bg-black"
+      }`}
     >
       <div className="grid w-full grid-cols-3 items-center px-[10px] py-4">
         <div className="flex justify-start">
@@ -38,10 +40,10 @@ export default function Header({ translucent = false }: HeaderProps) {
             href={STORE_MAPS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded p-2 text-zinc-100 transition-colors hover:text-white motion-safe:active:scale-[0.96] motion-safe:hover:-translate-y-0.5"
+            className="inline-flex items-center justify-center rounded p-1.5 text-zinc-100 transition-colors hover:text-white motion-safe:active:scale-[0.96] motion-safe:hover:-translate-y-0.5 sm:p-2"
             aria-label="Store location on Google Maps"
           >
-            <LocationIcon className="h-6 w-6 shrink-0" />
+            <LocationIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
           </a>
         </div>
 
@@ -55,8 +57,8 @@ export default function Header({ translucent = false }: HeaderProps) {
                 height={91}
                 priority
                 fetchPriority="high"
-                sizes="(max-width: 639px) min(90vw, 320px), 190px"
-                className="h-auto w-[min(90vw,320px)] sm:w-[190px]"
+                sizes="(max-width: 639px) min(90vw, 320px), (max-width: 1023px) 190px, 168px"
+                className="h-auto w-[min(90vw,320px)] sm:w-[190px] lg:w-[168px]"
               />
             </Link>
           </div>

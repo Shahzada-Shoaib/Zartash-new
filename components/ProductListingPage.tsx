@@ -4,7 +4,6 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import { getMotionValue } from "@/components/motion";
 import type { ProductListingItem } from "@/lib/data/catalog";
 
@@ -89,7 +88,6 @@ export default function ProductListingPage({ pageData }: ProductListingPageProps
 
   return (
     <>
-      <Header />
       <main className="min-h-screen bg-zinc-50 px-4 py-10 sm:px-6 lg:px-10">
         <section className="mx-auto w-full max-w-[1400px]">
 

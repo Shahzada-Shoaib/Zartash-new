@@ -1,19 +1,20 @@
 export default function FooterCoutureBanner() {
   return (
-    <section className="bg-white px-4 py-12 text-black sm:px-8 lg:px-12">
+    <section className="bg-white px-4 py-18 text-black sm:px-8 lg:px-12">
       <p
         className="mx-auto flex  items-center justify-center text-balance text-center"
         style={{
           fontFamily: "Bembo",
-          fontWeight: 500,
+          fontWeight: 400,
           fontStyle: "normal",
-          fontSize: "clamp(0.95rem, 0.95vw + 0.4rem, 1.5rem)",
-          lineHeight: 1.208,
+          fontSize: "clamp(0.75rem, 0.75vw + 0.3rem, 1.2rem)",
+          lineHeight: 1.508,
           letterSpacing: "1px",
         }}
       >
-        &quot;Zartash Couture where every collection converges into timeless elegance,<br/>
-        crafted for those who wear luxury as a language&quot;
+        &quot;Born from the traditions of our craft, Zartash gathers many expressions<br/>
+under one house Signature, Heritage, Florence and Classic each<br/>
+collection reflecting a different emotion woven into our story&quot;
       </p>
     </section>
   );

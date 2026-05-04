@@ -1,6 +1,5 @@
 import CollectionPageLayout from "@/components/CollectionPageLayout";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import { getCollectionBanners } from "@/lib/data/catalog";
 
 export default async function FlorencePage() {
@@ -12,7 +11,6 @@ export default async function FlorencePage() {
 
   return (
     <>
-      <Header />
       <CollectionPageLayout banners={banners} />
       <Footer />
     </>

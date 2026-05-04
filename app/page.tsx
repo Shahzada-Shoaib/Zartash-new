@@ -1,7 +1,6 @@
 import Collections from "@/components/Collections";
 import FooterCoutureBanner from "@/components/FooterCoutureBanner";
 import Footer from "@/components/Footer";
-import Header from "@/components/Header";
 import HeroVideo from "@/components/HeroVideo";
 import SignatureBanner from "@/components/SignatureBanner";
 
@@ -16,7 +15,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-zinc-50 font-sans">
       <h1 className="sr-only">ZARTASH Couture — bridal and couture in Lahore</h1>
-      <Header translucent />
       <main>
         <section className="relative z-0 -mt-[5.5rem]">
           <HeroVideo />

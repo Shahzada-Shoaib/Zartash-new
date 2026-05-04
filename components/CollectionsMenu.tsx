@@ -53,14 +53,14 @@ export default function CollectionsMenu() {
         whileTap={getMotionValue(shouldReduceMotion, { scale: 0.97 }, { scale: 1 })}
       >
         {open ? (
-          <span className="relative h-3.5 w-4 shrink-0" aria-hidden="true">
-            <span className="absolute left-0 top-1/2 h-0.5 w-4 -translate-y-1/2 rotate-45 bg-zinc-100" />
-            <span className="absolute left-0 top-1/2 h-0.5 w-4 -translate-y-1/2 -rotate-45 bg-zinc-100" />
+          <span className="relative h-3 w-3.5 shrink-0 sm:h-3.5 sm:w-4" aria-hidden="true">
+            <span className="absolute left-0 top-1/2 h-0.5 w-3.5 -translate-y-1/2 rotate-45 bg-zinc-100 sm:w-4" />
+            <span className="absolute left-0 top-1/2 h-0.5 w-3.5 -translate-y-1/2 -rotate-45 bg-zinc-100 sm:w-4" />
           </span>
         ) : (
-          <span className="inline-flex flex-col gap-1" aria-hidden="true">
-            <span className="h-0.5 w-4 bg-zinc-100" />
-            <span className="h-0.5 w-4 bg-zinc-100" />
+          <span className="inline-flex flex-col gap-0.5 sm:gap-1" aria-hidden="true">
+            <span className="h-0.5 w-3.5 bg-zinc-100 sm:w-4" />
+            <span className="h-0.5 w-3.5 bg-zinc-100 sm:w-4" />
           </span>
         )}
         <span
