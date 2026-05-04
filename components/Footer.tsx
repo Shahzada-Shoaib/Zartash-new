@@ -111,7 +111,7 @@ export default function Footer() {
             © 2026 Zartash | All Rights Reserved
           </p>
 
-          <div className="footer-bird-float pointer-events-none relative h-[38px] w-[46px] justify-self-center">
+          <div className="pointer-events-none relative h-[38px] w-[46px] justify-self-center">
             <Image
               src="/bird.svg"
               alt="Zartash bird"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import PageLoadGate from "@/components/PageLoadGate";
 import SiteHeaderGate from "@/components/SiteHeaderGate";
 import "./globals.css";
 
@@ -38,8 +39,10 @@ export default function RootLayout({
       className={`${geistSans.variable} h-full antialiased`}
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
-        <SiteHeaderGate />
-        {children}
+        <PageLoadGate>
+          <SiteHeaderGate />
+          {children}
+        </PageLoadGate>
       </body>
     </html>
   );

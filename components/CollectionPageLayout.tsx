@@ -51,6 +51,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
         <Link
           key={`${banner.title}-${index}`}
           href={banner.href}
+          prefetch={false}
           aria-label={`${banner.title} banner`}
           className="relative block h-[clamp(280px,23.4vw,448px)] w-full overflow-hidden"
         >

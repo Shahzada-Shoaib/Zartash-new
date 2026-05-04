@@ -42,43 +42,30 @@ body {
   }
 }
 
-@keyframes footerBirdFloat {
+@keyframes birdColorFill {
   0%,
   100% {
-    transform: translateY(0);
+    clip-path: inset(0 0 100% 0);
   }
   50% {
-    transform: translateY(-2px);
+    clip-path: inset(0 0 0 0);
   }
 }
 
-.footer-bird-float {
-  animation: footerBirdFloat 3.8s ease-in-out infinite;
-}
-
-@keyframes heroFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-overlay-fade-up {
-  animation: heroFadeUp 0.35s ease-out 0.15s both;
+.loader-bird-fill-mask {
+  animation: birdColorFill 1.85s ease-in-out infinite;
+  will-change: clip-path;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-bird-float,
-  .hero-overlay-fade-up {
+  .loader-bird-fill-mask {
     animation: none;
+    clip-path: inset(0 0 0 0);
   }
 
-  .hero-overlay-fade-up {
-    opacity: 1;
-    transform: none;
+  .loader-bird-dim {
+    opacity: 0;
+    pointer-events: none;
   }
 }
+
