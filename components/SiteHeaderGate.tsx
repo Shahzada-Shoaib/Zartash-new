@@ -7,5 +7,5 @@ import { shouldUseMarketingSiteChrome } from "@/lib/site-chrome";
 export default function SiteHeaderGate() {
   const pathname = usePathname();
   if (!shouldUseMarketingSiteChrome(pathname)) return null;
-  return <Header translucent={pathname === "/"} />;
+  return <Header />;
 }
