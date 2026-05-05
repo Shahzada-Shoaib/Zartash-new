@@ -4,8 +4,8 @@ import { getCollectionBanners } from "@/lib/data/catalog";
 
 export default async function FlorencePage() {
   const fallbackBanners = [
-    { title: "Bridal", imageSrc: "/DSC067912.png", href: "/florence/bridal" },
-    { title: "Formal", imageSrc: "/DSC070271.png", href: "/florence/formal" },
+    { title: "Bridal", imageSrc: "/flo-bri.png", href: "/florence/bridal" },
+    { title: "Formal", imageSrc: "/flo-form.png", href: "/florence/formal" },
   ];
   const banners = await getCollectionBanners("florence", fallbackBanners);
 

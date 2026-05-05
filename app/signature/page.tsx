@@ -4,8 +4,8 @@ import { getCollectionBanners } from "@/lib/data/catalog";
 
 export default async function SignaturePage() {
   const fallbackBanners = [
-    { title: "Bridal", imageSrc: "/DSC067912.png", href: "/signature/bridal" },
-    { title: "Formal", imageSrc: "/DSC070271.png", href: "/signature/formal" },
+    { title: "Bridal", imageSrc: "/sig-bri.png", href: "/signature/bridal" },
+    { title: "Formal", imageSrc: "/DSC070271_11zon.jpg", href: "/signature/formal" },
   ];
   const banners = await getCollectionBanners("signature", fallbackBanners);
 

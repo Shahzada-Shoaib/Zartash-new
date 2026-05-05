@@ -2,12 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import FullPageLoader from "@/components/FullPageLoader";
 import { shouldUseMarketingSiteChrome } from "@/lib/site-chrome";
 
-/** Minimum time bird stays visible on in-app route changes (covers fast RSC + no Suspense flash). */
-const NAV_OVERLAY_MS = 320;
+const ASSET_WAIT_TIMEOUT_MS = 12000;
 
 type PageLoadGateProps = {
   children: ReactNode;
@@ -16,49 +15,67 @@ type PageLoadGateProps = {
 export default function PageLoadGate({ children }: PageLoadGateProps) {
   const pathname = usePathname();
   const useChrome = shouldUseMarketingSiteChrome(pathname);
-  const [pageLoadSettled, setPageLoadSettled] = useState(false);
-  const [navOverlay, setNavOverlay] = useState(false);
-  const pathSeenRef = useRef<string | null>(null);
+  const [assetsReady, setAssetsReady] = useState(false);
 
   useEffect(() => {
-    if (!useChrome) return undefined;
+    if (!useChrome) {
+      queueMicrotask(() => setAssetsReady(true));
+      return undefined;
+    }
 
-    const markSettled = () => {
-      queueMicrotask(() => setPageLoadSettled(true));
+    let cancelled = false;
+
+    const waitForWindowLoad = async () => {
+      if (document.readyState === "complete") return;
+      await new Promise<void>((resolve) => {
+        window.addEventListener("load", () => resolve(), { once: true });
+      });
     };
 
-    if (document.readyState === "complete") {
-      markSettled();
-      return undefined;
-    }
+    const waitForDomImages = async () => {
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
 
-    window.addEventListener("load", markSettled, { once: true });
-    return () => window.removeEventListener("load", markSettled);
-  }, [useChrome]);
+      const images = Array.from(document.querySelectorAll("img")).filter(
+        (img) => img.closest("[data-full-page-loader='true']") == null,
+      );
+      if (images.length === 0) return;
 
-  useEffect(() => {
-    if (!useChrome || !pageLoadSettled) return undefined;
+      await Promise.race([
+        Promise.allSettled(
+          images.map(
+            (img) =>
+              new Promise<void>((resolve) => {
+                if (img.complete) {
+                  resolve();
+                  return;
+                }
+                const done = () => resolve();
+                img.addEventListener("load", done, { once: true });
+                img.addEventListener("error", done, { once: true });
+              }),
+          ),
+        ),
+        new Promise<void>((resolve) => {
+          window.setTimeout(resolve, ASSET_WAIT_TIMEOUT_MS);
+        }),
+      ]);
+    };
 
-    if (pathSeenRef.current === null) {
-      pathSeenRef.current = pathname;
-      return undefined;
-    }
+    queueMicrotask(() => setAssetsReady(false));
 
-    if (pathSeenRef.current === pathname) return undefined;
-
-    pathSeenRef.current = pathname;
-
-    queueMicrotask(() => setNavOverlay(true));
-    const id = window.setTimeout(() => {
-      setNavOverlay(false);
-    }, NAV_OVERLAY_MS);
+    (async () => {
+      await waitForWindowLoad();
+      await waitForDomImages();
+      if (cancelled) return;
+      setAssetsReady(true);
+    })();
 
     return () => {
-      window.clearTimeout(id);
+      cancelled = true;
     };
-  }, [pathname, useChrome, pageLoadSettled]);
+  }, [pathname, useChrome]);
 
-  const showLoader = useChrome && (!pageLoadSettled || navOverlay);
+  const showLoader = useChrome && !assetsReady;
 
   return (
     <div

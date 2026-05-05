@@ -3,6 +3,7 @@ import Image from "next/image";
 export default function FullPageLoader() {
   return (
     <div
+      data-full-page-loader="true"
       className="pointer-events-none fixed inset-0 z-[100] flex flex-col items-center justify-center bg-zinc-100/55 backdrop-blur-[2px] dark:bg-zinc-950/50"
       role="status"
       aria-live="polite"
@@ -17,7 +18,7 @@ export default function FullPageLoader() {
             src="/bird.svg"
             alt=""
             fill
-            className="object-contain opacity-[0.22] dark:opacity-[0.28]"
+            className="object-contain"
             sizes="52px"
             priority
           />
@@ -27,7 +28,7 @@ export default function FullPageLoader() {
             src="/bird.svg"
             alt=""
             fill
-            className="object-contain"
+            className="loader-bird-fill object-contain"
             sizes="52px"
             priority
           />
