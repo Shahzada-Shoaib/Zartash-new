@@ -43,13 +43,12 @@ export default function CollectionsMenu() {
     <>
       <motion.button
         type="button"
-        className="inline-flex items-center gap-2 px-4 py-2 text-zinc-100 transition hover:text-white"
+        className="inline-flex items-center gap-2 px-4 py-2 text-zinc-100"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => {
           setOpen((wasOpen) => !wasOpen);
         }}
-        whileHover={getMotionValue(shouldReduceMotion, { y: -1 }, { y: 0 })}
         whileTap={getMotionValue(shouldReduceMotion, { scale: 0.97 }, { scale: 1 })}
       >
         {open ? (

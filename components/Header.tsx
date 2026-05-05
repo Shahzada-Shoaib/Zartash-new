@@ -40,7 +40,7 @@ export default function Header({ translucent = false }: HeaderProps) {
             href={STORE_MAPS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded p-1.5 text-zinc-100 transition-colors hover:text-white motion-safe:active:scale-[0.96] motion-safe:hover:-translate-y-0.5 sm:p-2"
+            className="inline-flex items-center justify-center rounded p-1.5 text-zinc-100 sm:p-2"
             aria-label="Store location on Google Maps"
           >
             <LocationIcon className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
@@ -48,20 +48,18 @@ export default function Header({ translucent = false }: HeaderProps) {
         </div>
 
         <div className="flex min-w-0 justify-center">
-          <div className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:scale-[1.02]">
-            <Link href="/" aria-label="Zartash home" className="inline-flex shrink-0">
-              <Image
-                src="/logo.png"
-                alt="Zartash logo"
-                width={320}
-                height={91}
-                priority
-                fetchPriority="high"
-                sizes="(max-width: 639px) min(90vw, 320px), (max-width: 1023px) 190px, 168px"
-                className="h-auto w-[min(90vw,320px)] sm:w-[190px] lg:w-[168px]"
-              />
-            </Link>
-          </div>
+          <Link href="/" aria-label="Zartash home" className="inline-flex shrink-0">
+            <Image
+              src="/logo.png"
+              alt="Zartash logo"
+              width={320}
+              height={91}
+              priority
+              fetchPriority="high"
+              sizes="(max-width: 639px) min(90vw, 320px), (max-width: 1023px) 190px, 168px"
+              className="h-auto w-[min(90vw,320px)] sm:w-[190px] lg:w-[168px]"
+            />
+          </Link>
         </div>
 
         <div className="flex justify-end">
