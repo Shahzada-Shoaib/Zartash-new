@@ -26,6 +26,10 @@ export const metadata: Metadata = {
     url: "https://www.zartashcouture.com",
     siteName: "ZARTASH Couture",
   },
+  icons: {
+    icon: [{ url: "/bird.svg", type: "image/svg+xml", sizes: "32x32" }],
+    shortcut: ["/bird.svg"],
+  },
 };
 
 export default function RootLayout({
