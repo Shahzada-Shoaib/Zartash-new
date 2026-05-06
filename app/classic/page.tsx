@@ -7,8 +7,8 @@ export const revalidate = 300;
 
 export default async function ClassicPage() {
   const fallbackBanners = [
-    { title: "Bridal", imageSrc: "/clas-bri.png", href: "/classic/bridal" },
-    { title: "Formal", imageSrc: "/clas-for.png", href: "/classic/formal" },
+    { title: "Bridal", imageSrc: "/clas-bri.avif", href: "/classic/bridal" },
+    { title: "Formal", imageSrc: "/clas-for.avif", href: "/classic/formal" },
   ];
   const banners = await getCollectionBanners("classic", fallbackBanners);
 
