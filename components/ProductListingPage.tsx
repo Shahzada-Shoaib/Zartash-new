@@ -446,12 +446,14 @@ export default function ProductListingPage({
                 ) : null}
               </div>
 
-              <button
-                type="button"
-                className="mt-5 inline-flex cursor-default items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white md:mt-auto"
+              <a
+                href="https://wa.me/923205712222"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white transition hover:bg-white/20 md:mt-auto"
               >
                 Book now
-              </button>
+              </a>
             </div>
           </motion.section>
         </motion.div>

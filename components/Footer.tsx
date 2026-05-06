@@ -19,12 +19,12 @@ const collectionLinks = [
   { label: "Heritage", href: "/heritage" },
   { label: "Classic", href: "/classic" },
   { label: "Florence", href: "/florence" },
-  { label: "Request an appointment", href: "/about" },
+  { label: "Request an appointment", href: "https://wa.me/923205712222" },
 ];
 
 const socialLinks = [
-  { label: "Facebook", href: "https://www.facebook.com/" },
-  { label: "Instagram", href: "https://www.instagram.com/" },
+  { label: "Facebook", href: "https://www.facebook.com/ZartashCouture/" },
+  { label: "Instagram", href: "https://www.instagram.com/zartashcouture/" },
 ];
 
 export default function Footer() {
