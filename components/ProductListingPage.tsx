@@ -398,13 +398,13 @@ export default function ProductListingPage({
                 {(selectedProduct.detailsEyebrow)?.trim() ||
                   "Zartash Couture"}
               </p>
-              <h2 className="mt-2 font-serif text-3xl uppercase tracking-wide text-white">
+              {/* <h2 className="mt-2 font-serif text-3xl uppercase tracking-wide text-white">
                 {displayName(selectedProduct)}
-              </h2>
-              <p className="mt-1 text-sm uppercase tracking-[0.18em] text-zinc-300">
+              </h2> */}
+              {/* <p className="mt-1 text-sm uppercase tracking-[0.18em] text-zinc-300">
                 {(selectedProduct.detailsTagline)?.trim() ||
                   "Made to measure"}
-              </p>
+              </p> */}
               <p className="mt-3 text-sm leading-6 text-zinc-200/90">
                 {(selectedProduct.description)?.trim() ||
                   "Signature tailoring, hand-finished details, and couture-level fabric work crafted for timeless elegance."}
