@@ -53,7 +53,7 @@ export default function HeroVideo() {
         ref={videoRef}
         className="relative z-0 h-full w-full object-cover"
         src={shouldLoadVideo ? "/hero-video.mp4" : undefined}
-        preload={shouldLoadVideo ? "auto" : "none"}
+        preload={shouldLoadVideo ? "metadata" : "none"}
         autoPlay
         muted
         loop

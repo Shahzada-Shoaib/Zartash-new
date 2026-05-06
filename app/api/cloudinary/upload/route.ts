@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cloudinary } from "@/lib/cloudinary/server";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 type UploadErrorCode =
   | "FILE_REQUIRED"
@@ -9,7 +10,10 @@ type UploadErrorCode =
   | "UPLOAD_FAILED";
 
 function createErrorResponse(code: UploadErrorCode, message: string, status: number) {
-  return NextResponse.json({ error: { code, message } }, { status });
+  return NextResponse.json(
+    { error: { code, message } },
+    { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+  );
 }
 
 function getSafeSlug(rawValue: string) {
@@ -87,7 +91,9 @@ export async function POST(request: Request) {
       },
     );
 
-    return NextResponse.json(uploaded);
+    return NextResponse.json(uploaded, {
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Cloud upload failed. Please retry in a moment.";

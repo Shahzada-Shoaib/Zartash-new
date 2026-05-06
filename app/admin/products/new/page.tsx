@@ -7,8 +7,10 @@ export default async function AdminNewProductPage() {
   let collections;
   let products;
   try {
-    collections = await getCollectionsWithSubcategories();
-    products = await getProductsForAdmin();
+    [collections, products] = await Promise.all([
+      getCollectionsWithSubcategories(),
+      getProductsForAdmin(),
+    ]);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load admin data.";
     return <AdminSetupError message={message} />;

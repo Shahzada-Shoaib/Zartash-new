@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate-storefront";
 import { createCollection, createSubcategory } from "@/lib/data/catalog";
 import { slugify } from "@/lib/utils/slugify";
 
@@ -17,6 +18,7 @@ export async function createCollectionAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/admin/collections");
   revalidatePath("/admin/products/new");
+  revalidateStorefrontCatalog();
 }
 
 export async function createSubcategoryAction(formData: FormData) {
@@ -35,4 +37,5 @@ export async function createSubcategoryAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/admin/collections");
   revalidatePath("/admin/products/new");
+  revalidateStorefrontCatalog();
 }

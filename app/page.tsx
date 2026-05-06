@@ -4,6 +4,8 @@ import Footer from "@/components/Footer";
 import HeroVideo from "@/components/HeroVideo";
 import SignatureBanner from "@/components/SignatureBanner";
 
+export const dynamic = "force-static";
+
 const collectionBanners = [
   { title: "Signature", imageSrc: "/home-page/signature.avif", href: "/signature" },
   { title: "Classic", imageSrc: "/home-page/classic.webp", href: "/classic" },

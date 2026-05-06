@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate-storefront";
 import { updateSubcategoryBanner } from "@/lib/data/catalog";
 
 type RequestPayload = {
@@ -8,8 +9,13 @@ type RequestPayload = {
 };
 
 function createErrorResponse(code: string, message: string, status: number) {
-  return NextResponse.json({ error: { code, message } }, { status });
+  return NextResponse.json(
+    { error: { code, message } },
+    { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+  );
 }
+
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
@@ -23,8 +29,12 @@ export async function POST(request: Request) {
       bannerImageUrl: payload.bannerImageUrl,
       bannerImagePublicId: payload.bannerImagePublicId,
     });
+    revalidateStorefrontCatalog();
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json(
+      { ok: true },
+      { headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Failed to update subcategory banner.";

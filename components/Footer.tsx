@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 
 const bodyTypography: CSSProperties = {
@@ -155,14 +156,25 @@ function FooterColumn({ title, links }: FooterColumnProps) {
           const external = link.href.startsWith("http");
           return (
             <li key={link.label}>
-              <a
-                href={link.href}
-                className="inline-block transition duration-200 ease-out hover:text-white motion-safe:hover:translate-x-1"
-                style={bodyTypography}
-                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              >
-                {link.label}
-              </a>
+              {external ? (
+                <a
+                  href={link.href}
+                  className="inline-block transition duration-200 ease-out hover:text-white motion-safe:hover:translate-x-1"
+                  style={bodyTypography}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  href={link.href}
+                  className="inline-block transition duration-200 ease-out hover:text-white motion-safe:hover:translate-x-1"
+                  style={bodyTypography}
+                >
+                  {link.label}
+                </Link>
+              )}
             </li>
           );
         })}

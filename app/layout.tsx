@@ -38,6 +38,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
+      </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <PageLoadGate>
           <SiteHeaderGate />

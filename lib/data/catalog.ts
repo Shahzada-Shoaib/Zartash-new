@@ -1,4 +1,13 @@
-import { createClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import {
+  STOREFRONT_CATALOG_TAG,
+  getCollectionTag,
+  getListingTag,
+} from "@/lib/cache/storefront";
+import { createPublicClient } from "@/lib/supabase/public-server";
+import { createClient as createAdminClient } from "@/lib/supabase/server";
+
+const createClient = createAdminClient;
 
 export type CollectionOption = {
   id: string;
@@ -139,37 +148,53 @@ export async function updateSubcategoryBanner(input: {
   }
 }
 
+function optimizeCloudinaryUrl(src: string, width: number) {
+  if (!src.includes("res.cloudinary.com") || src.includes("/upload/f_auto")) {
+    return src;
+  }
+  return src.replace("/upload/", `/upload/f_auto,q_auto,w_${width},c_limit/`);
+}
+
 export async function getCollectionBanners(
   collectionSlug: string,
   fallbackBanners: { title: string; imageSrc: string; href: string }[],
 ) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("subcategories")
-    .select("name,slug,banner_image_url,collections!inner(slug)")
-    .eq("collections.slug", collectionSlug)
-    .order("name", { ascending: true });
+  const cached = unstable_cache(
+    async (slug: string, fallback: { title: string; imageSrc: string; href: string }[]) => {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("subcategories")
+        .select("name,slug,banner_image_url,collections!inner(slug)")
+        .eq("collections.slug", slug)
+        .order("name", { ascending: true });
 
-  if (error) {
-    return fallbackBanners;
-  }
+      if (error || !data || data.length === 0) {
+        return fallback;
+      }
 
-  if (!data || data.length === 0) {
-    return fallbackBanners;
-  }
+      const fallbackBySlug = new Map(
+        fallback.map((banner) => [banner.href.split("/").pop() ?? "", banner.imageSrc]),
+      );
 
-  const fallbackBySlug = new Map(
-    fallbackBanners.map((banner) => [banner.href.split("/").pop() ?? "", banner.imageSrc]),
+      return data.map((subcategory) => ({
+        title: subcategory.name,
+        imageSrc: optimizeCloudinaryUrl(
+          subcategory.banner_image_url ??
+            fallbackBySlug.get(subcategory.slug) ??
+            "/home-page/signature.avif",
+          1600,
+        ),
+        href: `/${slug}/${subcategory.slug}`,
+      }));
+    },
+    ["collection-banners", collectionSlug],
+    {
+      tags: [STOREFRONT_CATALOG_TAG, getCollectionTag(collectionSlug)],
+      revalidate: 300,
+    },
   );
 
-  return data.map((subcategory) => ({
-    title: subcategory.name,
-    imageSrc:
-      subcategory.banner_image_url ??
-      fallbackBySlug.get(subcategory.slug) ??
-      "/home-page/signature.avif",
-    href: `/${collectionSlug}/${subcategory.slug}`,
-  }));
+  return cached(collectionSlug, fallbackBanners);
 }
 
 export async function createProductWithImages(
@@ -427,6 +452,16 @@ export type ProductListingItem = {
   name: string;
   imageSrc: string;
   hoverImageSrc?: string;
+  description: string | null;
+  detailsEyebrow: string | null;
+  detailsTagline: string | null;
+};
+
+export type ProductModalDetails = {
+  id: string;
+  name: string;
+  imageSrc: string;
+  hoverImageSrc?: string;
   gallerySrcs: string[];
   description: string | null;
   detailsEyebrow: string | null;
@@ -437,59 +472,138 @@ export async function getProductsForListing(
   collectionSlug: string,
   subcategorySlug: string,
 ): Promise<ProductListingItem[]> {
-  const supabase = await createClient();
-  const selectExtended =
-    "slug,name,description,details_eyebrow,details_tagline,main_image_url,hover_image_url,product_images(image_url,sort_order),subcategories!inner(slug,collections!inner(slug))";
-  const selectBase =
-    "slug,name,description,main_image_url,hover_image_url,product_images(image_url,sort_order),subcategories!inner(slug,collections!inner(slug))";
+  const cached = unstable_cache(
+    async (collection: string, subcategory: string): Promise<ProductListingItem[]> => {
+      const supabase = createPublicClient();
+      const selectExtended =
+        "slug,name,description,details_eyebrow,details_tagline,main_image_url,hover_image_url,subcategories!inner(slug,collections!inner(slug))";
+      const selectBase =
+        "slug,name,description,main_image_url,hover_image_url,subcategories!inner(slug,collections!inner(slug))";
 
-  const firstListing = await supabase
-    .from("products")
-    .select(selectExtended)
-    .eq("subcategories.slug", subcategorySlug)
-    .eq("subcategories.collections.slug", collectionSlug)
-    .order("created_at", { ascending: false });
-  let listingRows = firstListing.data;
-  let listingError = firstListing.error;
-  if (listingError && isMissingOptionalProductColumnsError(listingError)) {
-    const secondListing = await supabase
-      .from("products")
-      .select(selectBase)
-      .eq("subcategories.slug", subcategorySlug)
-      .eq("subcategories.collections.slug", collectionSlug)
-      .order("created_at", { ascending: false });
-    listingRows = secondListing.data as typeof firstListing.data;
-    listingError = secondListing.error;
-  }
+      const firstListing = await supabase
+        .from("products")
+        .select(selectExtended)
+        .eq("subcategories.slug", subcategory)
+        .eq("subcategories.collections.slug", collection)
+        .order("created_at", { ascending: false });
+      let listingRows = firstListing.data;
+      let listingError = firstListing.error;
+      if (listingError && isMissingOptionalProductColumnsError(listingError)) {
+        const secondListing = await supabase
+          .from("products")
+          .select(selectBase)
+          .eq("subcategories.slug", subcategory)
+          .eq("subcategories.collections.slug", collection)
+          .order("created_at", { ascending: false });
+        listingRows = secondListing.data as typeof firstListing.data;
+        listingError = secondListing.error;
+      }
 
-  if (listingError) {
-    throw new Error(listingError.message);
-  }
+      if (listingError) {
+        throw new Error(listingError.message);
+      }
 
-  return (listingRows ?? []).map((item) => {
-    const row = item as {
-      slug: string;
-      name: string;
-      description: string | null;
-      details_eyebrow?: string | null;
-      details_tagline?: string | null;
-      main_image_url: string;
-      hover_image_url: string | null;
-      product_images?: { image_url: string; sort_order: number }[];
-    };
-    const gallerySrcs = (row.product_images ?? [])
-      .slice()
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((r) => r.image_url);
-    return {
-      id: row.slug,
-      name: row.name,
-      imageSrc: row.main_image_url,
-      hoverImageSrc: row.hover_image_url ?? undefined,
-      gallerySrcs,
-      description: row.description ?? null,
-      detailsEyebrow: row.details_eyebrow ?? null,
-      detailsTagline: row.details_tagline ?? null,
-    };
-  });
+      return (listingRows ?? []).map((item) => {
+        const row = item as {
+          slug: string;
+          name: string;
+          description: string | null;
+          details_eyebrow?: string | null;
+          details_tagline?: string | null;
+          main_image_url: string;
+          hover_image_url: string | null;
+        };
+        return {
+          id: row.slug,
+          name: row.name,
+          imageSrc: optimizeCloudinaryUrl(row.main_image_url, 1200),
+          hoverImageSrc: row.hover_image_url ? optimizeCloudinaryUrl(row.hover_image_url, 1200) : undefined,
+          description: row.description ?? null,
+          detailsEyebrow: row.details_eyebrow ?? null,
+          detailsTagline: row.details_tagline ?? null,
+        };
+      });
+    },
+    ["products-for-listing", collectionSlug, subcategorySlug],
+    {
+      tags: [STOREFRONT_CATALOG_TAG, getListingTag(collectionSlug, subcategorySlug)],
+      revalidate: 300,
+    },
+  );
+
+  return cached(collectionSlug, subcategorySlug);
+}
+
+export async function getProductModalDetails(
+  collectionSlug: string,
+  subcategorySlug: string,
+  productSlug: string,
+): Promise<ProductModalDetails | null> {
+  const cached = unstable_cache(
+    async (collection: string, subcategory: string, slug: string): Promise<ProductModalDetails | null> => {
+      const supabase = createPublicClient();
+      const selectExtended =
+        "slug,name,description,details_eyebrow,details_tagline,main_image_url,hover_image_url,product_images(image_url,sort_order),subcategories!inner(slug,collections!inner(slug))";
+      const selectBase =
+        "slug,name,description,main_image_url,hover_image_url,product_images(image_url,sort_order),subcategories!inner(slug,collections!inner(slug))";
+
+      const first = await supabase
+        .from("products")
+        .select(selectExtended)
+        .eq("slug", slug)
+        .eq("subcategories.slug", subcategory)
+        .eq("subcategories.collections.slug", collection)
+        .maybeSingle();
+
+      let row = first.data as {
+        slug: string;
+        name: string;
+        description: string | null;
+        details_eyebrow?: string | null;
+        details_tagline?: string | null;
+        main_image_url: string;
+        hover_image_url: string | null;
+        product_images?: { image_url: string; sort_order: number }[];
+      } | null;
+      let listingError = first.error;
+
+      if (listingError && isMissingOptionalProductColumnsError(listingError)) {
+        const second = await supabase
+          .from("products")
+          .select(selectBase)
+          .eq("slug", slug)
+          .eq("subcategories.slug", subcategory)
+          .eq("subcategories.collections.slug", collection)
+          .maybeSingle();
+        row = second.data as typeof row;
+        listingError = second.error;
+      }
+
+      if (listingError) throw new Error(listingError.message);
+      if (!row) return null;
+
+      const gallerySrcs = (row.product_images ?? [])
+        .slice()
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((r) => optimizeCloudinaryUrl(r.image_url, 1800));
+
+      return {
+        id: row.slug,
+        name: row.name,
+        imageSrc: optimizeCloudinaryUrl(row.main_image_url, 1600),
+        hoverImageSrc: row.hover_image_url ? optimizeCloudinaryUrl(row.hover_image_url, 1600) : undefined,
+        gallerySrcs,
+        description: row.description ?? null,
+        detailsEyebrow: row.details_eyebrow ?? null,
+        detailsTagline: row.details_tagline ?? null,
+      };
+    },
+    ["product-modal-details", collectionSlug, subcategorySlug, productSlug],
+    {
+      tags: [STOREFRONT_CATALOG_TAG, getListingTag(collectionSlug, subcategorySlug)],
+      revalidate: 300,
+    },
+  );
+
+  return cached(collectionSlug, subcategorySlug, productSlug);
 }

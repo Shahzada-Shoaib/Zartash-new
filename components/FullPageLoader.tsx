@@ -20,7 +20,6 @@ export default function FullPageLoader() {
             fill
             className="object-contain"
             sizes="52px"
-            priority
           />
         </div>
         <div className="loader-bird-fill-mask absolute inset-0">
@@ -30,7 +29,6 @@ export default function FullPageLoader() {
             fill
             className="loader-bird-fill object-contain"
             sizes="52px"
-            priority
           />
         </div>
       </div>

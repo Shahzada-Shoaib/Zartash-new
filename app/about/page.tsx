@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Footer from "@/components/Footer";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: "About us | Zartash",
   description: "Learn about Zartash Couture.",

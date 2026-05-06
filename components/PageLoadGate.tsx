@@ -2,11 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import FullPageLoader from "@/components/FullPageLoader";
 import { shouldUseMarketingSiteChrome } from "@/lib/site-chrome";
 
-const ASSET_WAIT_TIMEOUT_MS = 12000;
+const MIN_VISIBLE_LOADER_MS = 180;
+const LOAD_FALLBACK_MS = 1200;
 
 type PageLoadGateProps = {
   children: ReactNode;
@@ -15,67 +16,53 @@ type PageLoadGateProps = {
 export default function PageLoadGate({ children }: PageLoadGateProps) {
   const pathname = usePathname();
   const useChrome = shouldUseMarketingSiteChrome(pathname);
-  const [assetsReady, setAssetsReady] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
+  const shownAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!useChrome) {
-      queueMicrotask(() => setAssetsReady(true));
+      setIsNavigating(false);
+      shownAtRef.current = null;
       return undefined;
     }
 
-    let cancelled = false;
-
-    const waitForWindowLoad = async () => {
-      if (document.readyState === "complete") return;
-      await new Promise<void>((resolve) => {
-        window.addEventListener("load", () => resolve(), { once: true });
-      });
+    const closeLoader = () => {
+      const shownAt = shownAtRef.current;
+      if (shownAt == null) {
+        setIsNavigating(false);
+        return;
+      }
+      const elapsed = Date.now() - shownAt;
+      const waitFor = Math.max(0, MIN_VISIBLE_LOADER_MS - elapsed);
+      window.setTimeout(() => {
+        setIsNavigating(false);
+        shownAtRef.current = null;
+      }, waitFor);
     };
 
-    const waitForDomImages = async () => {
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+    // Only show loader when the browser is actually still loading.
+    if (document.readyState === "complete") {
+      setIsNavigating(false);
+      shownAtRef.current = null;
+      return undefined;
+    }
 
-      const images = Array.from(document.querySelectorAll("img")).filter(
-        (img) => img.closest("[data-full-page-loader='true']") == null,
-      );
-      if (images.length === 0) return;
+    setIsNavigating(true);
+    shownAtRef.current = Date.now();
 
-      await Promise.race([
-        Promise.allSettled(
-          images.map(
-            (img) =>
-              new Promise<void>((resolve) => {
-                if (img.complete) {
-                  resolve();
-                  return;
-                }
-                const done = () => resolve();
-                img.addEventListener("load", done, { once: true });
-                img.addEventListener("error", done, { once: true });
-              }),
-          ),
-        ),
-        new Promise<void>((resolve) => {
-          window.setTimeout(resolve, ASSET_WAIT_TIMEOUT_MS);
-        }),
-      ]);
-    };
-
-    queueMicrotask(() => setAssetsReady(false));
-
-    (async () => {
-      await waitForWindowLoad();
-      await waitForDomImages();
-      if (cancelled) return;
-      setAssetsReady(true);
-    })();
+    const onLoad = () => closeLoader();
+    window.addEventListener("load", onLoad, { once: true });
+    const fallbackId = window.setTimeout(() => {
+      closeLoader();
+    }, LOAD_FALLBACK_MS);
 
     return () => {
-      cancelled = true;
+      window.removeEventListener("load", onLoad);
+      window.clearTimeout(fallbackId);
     };
   }, [pathname, useChrome]);
 
-  const showLoader = useChrome && !assetsReady;
+  const showLoader = useChrome && isNavigating;
 
   return (
     <div

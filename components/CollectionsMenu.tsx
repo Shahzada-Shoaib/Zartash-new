@@ -139,6 +139,7 @@ export default function CollectionsMenu() {
                   >
                     <Link
                       href={item.href}
+                      prefetch={false}
                       className="block py-1 text-left text-[13px] uppercase tracking-[0.35em] text-zinc-300 transition hover:text-white"
                       style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
                       onClick={close}

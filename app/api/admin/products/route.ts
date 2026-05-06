@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate-storefront";
 import { cloudinary } from "@/lib/cloudinary/server";
 import {
   archiveProduct,
@@ -43,8 +44,19 @@ type DeleteRequestPayload = {
   hardDelete?: boolean;
 };
 
+export const dynamic = "force-dynamic";
+
 function createErrorResponse(code: string, message: string, status: number) {
-  return NextResponse.json({ error: { code, message } }, { status });
+  return NextResponse.json(
+    { error: { code, message } },
+    { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+  );
+}
+
+function jsonNoStore(payload: unknown) {
+  return NextResponse.json(payload, {
+    headers: { "Cache-Control": "no-store, max-age=0" },
+  });
 }
 
 function isValidStatus(status: string): status is ProductPayload["status"] {
@@ -89,7 +101,7 @@ function validateProductInput(product: ProductPayload) {
 export async function GET() {
   try {
     const products = await getProductsForAdmin();
-    return NextResponse.json({ ok: true, products });
+    return jsonNoStore({ ok: true, products });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Products could not be loaded.";
     return createErrorResponse("PRODUCT_LIST_FAILED", message, 500);
@@ -108,7 +120,8 @@ export async function POST(request: Request) {
       normalizeProductPayload(payload.product),
       payload.galleryImages ?? [],
     );
-    return NextResponse.json({ ok: true, productId });
+    revalidateStorefrontCatalog();
+    return jsonNoStore({ ok: true, productId });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Product could not be saved. Please retry.";
     return createErrorResponse("PRODUCT_SAVE_FAILED", message, 500);
@@ -148,8 +161,8 @@ export async function PATCH(request: Request) {
         : Promise.resolve(),
       ...removedGalleryPublicIds.map((publicId) => destroyCloudinaryAsset(publicId)),
     ]);
-
-    return NextResponse.json({ ok: true, productId: payload.product.id });
+    revalidateStorefrontCatalog();
+    return jsonNoStore({ ok: true, productId: payload.product.id });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Product could not be updated.";
     return createErrorResponse("PRODUCT_UPDATE_FAILED", message, 500);
@@ -171,11 +184,13 @@ export async function DELETE(request: Request) {
         ...currentProduct.galleryPublicIds.map((publicId) => destroyCloudinaryAsset(publicId)),
       ]);
       await deleteProduct(payload.id);
-      return NextResponse.json({ ok: true, deleted: true });
+      revalidateStorefrontCatalog();
+      return jsonNoStore({ ok: true, deleted: true });
     }
 
     await archiveProduct(payload.id);
-    return NextResponse.json({ ok: true, archived: true });
+    revalidateStorefrontCatalog();
+    return jsonNoStore({ ok: true, archived: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Product could not be deleted.";
     return createErrorResponse("PRODUCT_DELETE_FAILED", message, 500);
