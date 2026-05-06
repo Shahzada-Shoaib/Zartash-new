@@ -67,7 +67,7 @@ export default function Footer() {
                     } as CSSProperties
                   }
                 >
-                  +92 315 5112223
+                  +92 320 5712222
                 </span>
               </a>
 
