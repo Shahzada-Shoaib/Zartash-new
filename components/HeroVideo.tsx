@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import HeroActionButton from "@/components/HeroActionButton";
+import FullPageLoader from "@/components/FullPageLoader";
 
 const HERO_VIDEO_POSTER = "/home-page/video-thumbnail.webp";
 
@@ -32,13 +33,14 @@ export default function HeroVideo() {
   }, [shouldLoadVideo]);
 
   const hideThumbnail = reducedMotion === false && videoReady;
+  const showVideoLoader = reducedMotion !== true && !videoReady;
 
   return (
     <section
       aria-label="Hero video"
       className="relative h-[100svh] w-full overflow-hidden bg-zinc-50 sm:h-[clamp(360px,64vw,1231px)]"
     >
-      {!hideThumbnail ? (
+      {!hideThumbnail && !showVideoLoader ? (
         <Image
           src={HERO_VIDEO_POSTER}
           alt="Zartash couture hero"
@@ -62,7 +64,11 @@ export default function HeroVideo() {
           setVideoReady(true);
           videoRef.current?.play().catch(() => {});
         }}
+        onError={() => {
+          setVideoReady(true);
+        }}
       />
+      {showVideoLoader ? <FullPageLoader /> : null}
 
       <div className="absolute bottom-6 left-1/2 z-20 flex w-full max-w-full -translate-x-1/2 flex-col items-center gap-4 px-4 sm:px-6">
         <div className="flex w-full min-w-0 flex-col items-center justify-center gap-4">

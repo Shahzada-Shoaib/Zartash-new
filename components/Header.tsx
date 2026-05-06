@@ -56,8 +56,8 @@ export default function Header({ translucent = false }: HeaderProps) {
               height={91}
               priority
               fetchPriority="high"
-              sizes="(max-width: 639px) min(90vw, 320px), (max-width: 1023px) 190px, 168px"
-              className="h-auto w-[min(90vw,320px)] sm:w-[190px] lg:w-[168px]"
+              sizes="(max-width: 639px) min(44vw, 150px), (max-width: 1023px) 190px, 168px"
+              className="h-auto w-[min(44vw,150px)] sm:w-[190px] lg:w-[168px]"
             />
           </Link>
         </div>
