@@ -8,7 +8,7 @@ export const revalidate = 300;
 export default async function HeritagePage() {
   const fallbackBanners = [
     { title: "Bridal", imageSrc: "/heri-bri.avif", href: "/heritage/bridal" },
-    { title: "Formal", imageSrc: "/IMG_2753 1_11zon.jpg", href: "/heritage/formal" },
+    { title: "Formal", imageSrc: "/heri-for.avif", href: "/heritage/formal" },
   ];
   const banners = await getCollectionBanners("heritage", fallbackBanners);
 

@@ -8,7 +8,7 @@ export const revalidate = 300;
 export default async function FlorencePage() {
   const fallbackBanners = [
     { title: "Bridal", imageSrc: "/flo-bri.avif", href: "/florence/bridal" },
-    { title: "Formal", imageSrc: "/sig-formal.webp", href: "/florence/formal" },
+    { title: "Formal", imageSrc: "/flo-form.avif", href: "/florence/formal" },
   ];
   const banners = await getCollectionBanners("florence", fallbackBanners);
 
