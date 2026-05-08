@@ -42,7 +42,15 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
       >
-      {banners.map((banner, index) => (
+      {banners.map((banner, index) => {
+        const imagePositionClass =
+          banner.href === "/heritage/formal"
+            ? "object-[42%_center] sm:object-center"
+            : banner.href === "/florence/bridal"
+              ? "object-[12%_center] sm:object-center"
+              : "object-center";
+
+        return (
         <motion.div key={`${banner.title}-${index}`} variants={fadeUpVariant}>
         <motion.div
           whileHover={getMotionValue(shouldReduceMotion, { y: -3 }, { y: 0 })}
@@ -58,7 +66,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
             src={banner.imageSrc}
             alt={banner.title}
             fill
-            className="object-cover"
+            className={`object-cover ${imagePositionClass}`}
             sizes="100vw"
           />
           <div className="absolute inset-0 bg-black/35" />
@@ -93,7 +101,8 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
         </Link>
         </motion.div>
         </motion.div>
-      ))}
+        );
+      })}
       </motion.div>
       <section className="px-4 py-10">
         <motion.p
