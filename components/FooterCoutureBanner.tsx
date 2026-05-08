@@ -2,7 +2,7 @@ export default function FooterCoutureBanner() {
   return (
     <section className="bg-white px-4 py-18 text-black sm:px-8 lg:px-12">
       <p
-        className="mx-auto flex  items-center justify-center text-balance text-center"
+        className="max-w-[600px] mx-auto flex  items-center justify-center text-balance text-center"
         style={{
           fontFamily: "Bembo",
           fontWeight: 400,
@@ -12,8 +12,8 @@ export default function FooterCoutureBanner() {
           letterSpacing: "1px",
         }}
       >
-        &quot;Born from the traditions of our craft, Zartash gathers many expressions<br/>
-under one house Signature, Heritage, Florence and Classic each<br/>
+        &quot;Born from the traditions of our craft, Zartash gathers many expressions
+under one house Signature, Heritage, Florence and Classic each
 collection reflecting a different emotion woven into our story&quot;
       </p>
     </section>

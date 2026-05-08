@@ -7,6 +7,7 @@ type SignatureBannerProps = {
   href?: string;
   priority?: boolean;
   quality?: number;
+  mobileObjectPositionClass?: string;
 };
 
 export default function SignatureBanner({
@@ -15,17 +16,18 @@ export default function SignatureBanner({
   href,
   priority = false,
   quality = 70,
+  mobileObjectPositionClass = "object-[50%_30%]",
 }: SignatureBannerProps) {
   return (
     <section
       aria-label={`${title} collection banner`}
-      className="relative h-[100svh] w-full overflow-hidden sm:h-[clamp(420px,62vw,1201px)]"
+      className="relative h-[60svh] w-full overflow-hidden sm:h-[clamp(420px,62vw,1201px)]"
     >
       <Image
         src={imageSrc}
         alt={`${title} collection`}
         fill
-        className="object-cover"
+        className={`object-cover ${mobileObjectPositionClass} sm:object-center`}
         sizes="(max-width: 640px) 100vw, (max-width: 1200px) 100vw, 1440px"
         loading={priority ? "eager" : "lazy"}
         priority={priority}

@@ -7,10 +7,30 @@ import SignatureBanner from "@/components/SignatureBanner";
 export const dynamic = "force-static";
 
 const collectionBanners = [
-  { title: "Signature", imageSrc: "/home-page/signature.avif", href: "/signature" },
-  { title: "Classic", imageSrc: "/home-page/classic.webp", href: "/classic" },
-  { title: "Heritage", imageSrc: "/home-page/DSC08139.webp", href: "/heritage" },
-  { title: "Florence", imageSrc: "/home-page/DSCF2566.webp", href: "/florence" },
+  {
+    title: "Signature",
+    imageSrc: "/home-page/signature.avif",
+    href: "/signature",
+    mobileObjectPositionClass: "object-[12%_30%]",
+  },
+  {
+    title: "Classic",
+    imageSrc: "/home-page/classic.webp",
+    href: "/classic",
+    mobileObjectPositionClass: "object-[12%_30%]",
+  },
+  {
+    title: "Heritage",
+    imageSrc: "/home-page/DSC08139.webp",
+    href: "/heritage",
+    mobileObjectPositionClass: "object-[18%_30%]",
+  },
+  {
+    title: "Florence",
+    imageSrc: "/home-page/DSCF2566.webp",
+    href: "/florence",
+    mobileObjectPositionClass: "object-[82%_30%]",
+  },
 ];
 
 export default function Home() {
@@ -30,6 +50,7 @@ export default function Home() {
             href={banner.href}
             priority={index === 0}
             quality={index === 0 ? 62 : 55}
+            mobileObjectPositionClass={banner.mobileObjectPositionClass}
           />
         ))}
         <FooterCoutureBanner />

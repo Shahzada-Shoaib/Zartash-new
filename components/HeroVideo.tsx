@@ -38,7 +38,7 @@ export default function HeroVideo() {
   return (
     <section
       aria-label="Hero video"
-      className="relative h-[100svh] w-full overflow-hidden bg-zinc-50 sm:h-[clamp(360px,64vw,1231px)]"
+      className="relative h-screen w-full overflow-hidden bg-zinc-50 sm:h-[clamp(360px,64vw,1231px)]"
     >
       {!hideThumbnail && !showVideoLoader ? (
         <Image
@@ -47,13 +47,13 @@ export default function HeroVideo() {
           fill
           priority
           quality={70}
-          className="object-cover z-10"
+          className="z-10 object-cover object-[50%_30%] sm:object-center"
           sizes="100vw"
         />
       ) : null}
       <video
         ref={videoRef}
-        className="relative z-0 h-full w-full object-cover"
+        className="relative z-0 h-full w-full object-cover object-[50%_30%] sm:object-center"
         src={shouldLoadVideo ? "/hero-video.mp4" : undefined}
         preload={shouldLoadVideo ? "metadata" : "none"}
         autoPlay
