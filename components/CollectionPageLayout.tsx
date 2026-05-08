@@ -44,21 +44,20 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
       >
       {banners.map((banner, index) => (
         <motion.div key={`${banner.title}-${index}`} variants={fadeUpVariant}>
-        <motion.div
-          whileHover={getMotionValue(shouldReduceMotion, { y: -3 }, { y: 0 })}
-          transition={{ duration: getMotionValue(shouldReduceMotion, 0.25, 0) }}
-        >
+        <motion.div>
         <Link
           key={`${banner.title}-${index}`}
           href={banner.href}
           aria-label={`${banner.title} banner`}
-          className="relative block h-[clamp(280px,23.4vw,448px)] w-full overflow-hidden"
+          className="relative block h-[22svh] w-full overflow-hidden sm:h-[clamp(280px,23.4vw,448px)]"
         >
           <Image
             src={banner.imageSrc}
             alt={banner.title}
             fill
-            className="object-cover"
+            className={`object-cover ${
+              banner.title.toLowerCase() === "formal" ? "object-top" : "object-center"
+            } sm:object-center`}
             sizes="100vw"
           />
           <div className="absolute inset-0 bg-black/35" />
