@@ -52,7 +52,7 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
           key={`${banner.title}-${index}`}
           href={banner.href}
           aria-label={`${banner.title} banner`}
-          className="relative block h-[clamp(280px,23.4vw,448px)] w-full overflow-hidden"
+          className="relative block h-[23svh] w-full overflow-hidden sm:h-[clamp(280px,23.4vw,448px)]"
         >
           <Image
             src={banner.imageSrc}
