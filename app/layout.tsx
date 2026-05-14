@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import PageLoadGate from "@/components/PageLoadGate";
+import RouteMotionShell from "@/components/RouteMotionShell";
 import SiteHeaderGate from "@/components/SiteHeaderGate";
 import "./globals.css";
 
@@ -48,7 +49,7 @@ export default function RootLayout({
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <PageLoadGate>
           <SiteHeaderGate />
-          {children}
+          <RouteMotionShell>{children}</RouteMotionShell>
         </PageLoadGate>
       </body>
     </html>

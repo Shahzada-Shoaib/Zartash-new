@@ -2,8 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useCallback, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { fadeUpVariant, getMotionValue, staggerContainerVariant } from "@/components/motion";
+import {
+  easeOutCubic,
+  fadeUpVariant,
+  getMotionValue,
+  staggerContainerVariant,
+} from "@/components/motion";
 
 type CollectionBanner = {
   title: string;
@@ -33,6 +39,14 @@ const descriptionStyle = {
 
 export default function CollectionPageLayout({ banners }: CollectionPageLayoutProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [imageLoadedByHref, setImageLoadedByHref] = useState<Record<string, boolean>>({});
+
+  const markBannerImageLoaded = useCallback((href: string) => {
+    setImageLoadedByHref((prev) => {
+      if (prev[href]) return prev;
+      return { ...prev, [href]: true };
+    });
+  }, []);
 
   return (
     <main className="bg-zinc-50">
@@ -50,6 +64,8 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
               ? "object-[12%_center] sm:object-center"
               : "object-center";
 
+        const showTitle = shouldReduceMotion || imageLoadedByHref[banner.href] === true;
+
         return (
         <motion.div key={`${banner.title}-${index}`} variants={fadeUpVariant}>
         <motion.div
@@ -66,8 +82,11 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
             src={banner.imageSrc}
             alt={banner.title}
             fill
+            priority={index === 0}
             className={`object-cover ${imagePositionClass}`}
             sizes="100vw"
+            onLoadingComplete={() => markBannerImageLoaded(banner.href)}
+            onError={() => markBannerImageLoaded(banner.href)}
           />
           <div className="absolute inset-0 bg-black/35" />
           <motion.div
@@ -77,9 +96,16 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
                 : "justify-start pl-[clamp(20px,5.07vw,97px)]"
             }`}
             initial={getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 1, y: 0 })}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.45 }}
-            transition={{ duration: getMotionValue(shouldReduceMotion, 0.42, 0), delay: 0.08 }}
+            animate={
+              showTitle
+                ? { opacity: 1, y: 0 }
+                : getMotionValue(shouldReduceMotion, { opacity: 0, y: 24 }, { opacity: 0, y: 0 })
+            }
+            transition={{
+              duration: getMotionValue(shouldReduceMotion, 0.48, 0),
+              ease: easeOutCubic,
+              delay: getMotionValue(shouldReduceMotion, 0.06, 0),
+            }}
           >
             <h1
               className="text-center text-white uppercase"
