@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getMotionValue } from "@/components/motion";
 import type { ProductListingItem, ProductModalDetails } from "@/lib/data/catalog";
 
@@ -31,11 +32,15 @@ function displayName(product: Product) {
   return product.name?.trim() || formatProductName(product.id);
 }
 
-export default function ProductListingPage({
+function ProductListingPageInner({
   pageData,
   collectionSlug,
   subcategorySlug,
 }: ProductListingPageProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const MODAL_FADE_DURATION = 0.14;
   const MODAL_PANEL_DURATION = 0.18;
   const MODAL_IMAGE_DURATION = 0.14;
@@ -142,6 +147,14 @@ export default function ProductListingPage({
     return ordered;
   }, [selectedProduct, selectedModalDetails]);
 
+  const bookWhatsAppHref = useMemo(() => {
+    const phone = "923205712222";
+    if (!selectedProduct) return `https://wa.me/${phone}`;
+    const productPageUrl = `${window.location.origin}${pathname}?product=${encodeURIComponent(selectedProduct.id)}`;
+    const text = `Hello — I'd like to enquire about this piece: ${productPageUrl} (${displayName(selectedProduct)}). Please advise. Thank you.`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  }, [selectedProduct, pathname]);
+
   const safeActiveIndex =
     modalImages.length > 0 ? Math.min(activeImageIndex, modalImages.length - 1) : 0;
   const currentImage = modalImages[safeActiveIndex] ?? selectedProduct?.imageSrc ?? "";
@@ -152,10 +165,34 @@ export default function ProductListingPage({
     carousel.scrollTo({ left: index * carousel.clientWidth, behavior: "smooth" });
   }, []);
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setSelectedProduct(null);
     setActiveImageIndex(0);
-  };
+    if (!searchParams.has("product")) return;
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("product");
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
+
+  const productIdFromUrl = searchParams.get("product");
+
+  useEffect(() => {
+    if (!productIdFromUrl) {
+      setSelectedProduct(null);
+      return;
+    }
+    const match = pageData.products.find((p) => p.id === productIdFromUrl);
+    if (match) {
+      setSelectedProduct((prev) => (prev?.id === productIdFromUrl ? prev : match));
+      return;
+    }
+    router.replace(pathname, { scroll: false });
+  }, [pageData.products, pathname, productIdFromUrl, router]);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [productIdFromUrl]);
 
   useEffect(() => {
     if (!selectedProduct) return;
@@ -208,7 +245,7 @@ export default function ProductListingPage({
     };
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, [selectedProduct]);
+  }, [closeModal, selectedProduct]);
 
   return (
     <>
@@ -237,8 +274,11 @@ export default function ProductListingPage({
                   }}
                   onClick={() => {
                     void preloadPrimaryImages(product);
-                    setSelectedProduct(product);
-                    setActiveImageIndex(0);
+                    void fetchModalDetails(product);
+                    router.replace(
+                      `${pathname}?product=${encodeURIComponent(product.id)}`,
+                      { scroll: false },
+                    );
                   }}
                 >
                   <div className="relative aspect-[3/4] w-full overflow-hidden rounded-md bg-zinc-100">
@@ -447,7 +487,7 @@ export default function ProductListingPage({
               </div>
 
               <a
-                href="https://wa.me/923205712222"
+                href={bookWhatsAppHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex items-center justify-center border border-white/60 bg-white/10 px-6 py-3 font-sans text-xs uppercase tracking-[0.3em] text-white transition hover:bg-white/20 md:mt-auto"
@@ -460,5 +500,13 @@ export default function ProductListingPage({
       ) : null}
       </AnimatePresence>
     </>
+  );
+}
+
+export default function ProductListingPage(props: ProductListingPageProps) {
+  return (
+    <Suspense fallback={null}>
+      <ProductListingPageInner {...props} />
+    </Suspense>
   );
 }

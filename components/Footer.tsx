@@ -40,7 +40,7 @@ export default function Footer() {
           <section className="flex w-full flex-col items-start text-left lg:max-w-md lg:justify-self-end">
             <div className="mt-3 flex w-full flex-col items-start gap-3">
               <a
-                href="tel:+9203155112223"
+                href="tel:+92 320 5712222"
                 className="inline-flex items-center gap-2 text-zinc-200 transition-colors hover:text-white"
                 style={bodyTypography}
               >
@@ -93,8 +93,8 @@ export default function Footer() {
           </section>
         </div>
 
-        <div className="-mb-4 grid grid-cols-[1fr_auto_1fr] items-center pt-4">
-          <p
+        <div className="-mb-4 flex justify-center border-t border-white/10 pt-4">
+          {/* <p
             className="text-left text-zinc-400"
             style={
               {
@@ -110,9 +110,9 @@ export default function Footer() {
             }
           >
             © 2026 Zartash | All Rights Reserved
-          </p>
+          </p> */}
 
-          <div className="pointer-events-none relative h-[30px] w-[36px] justify-self-center sm:h-[38px] sm:w-[46px]">
+          <div className="pointer-events-none relative h-[30px] w-[36px] sm:h-[38px] sm:w-[46px]">
             <Image
               src="/bird.svg"
               alt="Zartash bird"
@@ -121,8 +121,6 @@ export default function Footer() {
               sizes="(min-width: 640px) 46px, 36px"
             />
           </div>
-
-          <div aria-hidden="true" />
         </div>
       </div>
     </footer>

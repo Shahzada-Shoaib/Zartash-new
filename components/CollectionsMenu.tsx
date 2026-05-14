@@ -105,7 +105,7 @@ export default function CollectionsMenu() {
             >
               <header className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
                 <p
-                  className="text-[11px] uppercase tracking-[0.35em] text-zinc-300"
+                  className="text-[15px] uppercase tracking-[0.35em] text-zinc-300"
                   style={{ fontFamily: "__helvetica_973935", fontWeight: 400 }}
                 >
                   Collections

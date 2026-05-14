@@ -17,7 +17,7 @@ type CollectionPageLayoutProps = {
 };
 
 const descriptionText =
-  "Zartash Bridal & Formal Collection timeless elegance, refined craftsmanship, and effortless luxury in every detail";
+  "Zartash Bridal and formal couture for occasions that call for presence";
 
 const descriptionStyle = {
   fontFamily: "Bembo",
