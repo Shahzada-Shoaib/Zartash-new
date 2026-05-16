@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     icon: [{ url: "/bird.svg", type: "image/svg+xml", sizes: "32x32" }],
     shortcut: ["/bird.svg"],
   },
+  verification: {
+    google: "Q4TR3zMEKwSrYKAoG1FrFiy1ywszc2unaeAvt0Yy6aw",
+  },
 };
 
 export default function RootLayout({
