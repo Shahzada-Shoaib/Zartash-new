@@ -35,6 +35,7 @@ export default function AdminProductsHub({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [initialCreateOpened, setInitialCreateOpened] = useState(false);
+  const [imagePreview, setImagePreview] = useState<{ url: string; alt: string } | null>(null);
 
   useEffect(() => {
     setProducts(initialProducts);
@@ -48,13 +49,22 @@ export default function AdminProductsHub({
   }, [initialDrawerMode, initialCreateOpened, collections]);
 
   useEffect(() => {
-    if (drawerMode === "closed") return;
+    if (drawerMode === "closed" && !imagePreview) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [drawerMode]);
+  }, [drawerMode, imagePreview]);
+
+  useEffect(() => {
+    if (!imagePreview) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setImagePreview(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [imagePreview]);
 
   const visibleProducts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -185,9 +195,16 @@ export default function AdminProductsHub({
             {visibleProducts.map((product) => (
               <tr key={product.id} className="border-t border-zinc-100 hover:bg-zinc-50/60">
                 <td className="px-3 py-2">
-                  <div className="relative h-12 w-9 overflow-hidden rounded border border-zinc-200 bg-zinc-100">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setImagePreview({ url: product.main_image_url, alt: product.name })
+                    }
+                    className="relative block h-12 w-9 cursor-zoom-in overflow-hidden rounded border border-zinc-200 bg-zinc-100"
+                    aria-label={`View larger image for ${product.name}`}
+                  >
                     <Image src={product.main_image_url} alt={`${product.name} thumbnail`} fill className="object-cover" />
-                  </div>
+                  </button>
                 </td>
                 <td className="px-3 py-2 font-medium text-zinc-900">{product.name}</td>
                 <td className="px-3 py-2 text-zinc-600">{product.slug}</td>
@@ -225,6 +242,40 @@ export default function AdminProductsHub({
           </tbody>
         </table>
       </div>
+
+      {imagePreview ? (
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product image preview"
+        >
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/70"
+            onClick={() => setImagePreview(null)}
+            aria-label="Close image preview"
+          />
+          <div className="relative z-10 h-[min(85vh,720px)] w-[min(90vw,540px)]">
+            <Image
+              src={imagePreview.url}
+              alt={imagePreview.alt}
+              fill
+              sizes="90vw"
+              className="object-contain"
+              priority
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setImagePreview(null)}
+            className="absolute right-4 top-4 z-20 rounded-full bg-white/90 px-3 py-1 text-lg leading-none text-zinc-900"
+            aria-label="Close image preview"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
 
       <ProductEditorDrawer
         open={drawerOpen}
