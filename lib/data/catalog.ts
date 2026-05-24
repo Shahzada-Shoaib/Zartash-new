@@ -483,6 +483,7 @@ export async function getProductsForListing(
       const firstListing = await supabase
         .from("products")
         .select(selectExtended)
+        .eq("status", "active")
         .eq("subcategories.slug", subcategory)
         .eq("subcategories.collections.slug", collection)
         .order("created_at", { ascending: false });
@@ -492,6 +493,7 @@ export async function getProductsForListing(
         const secondListing = await supabase
           .from("products")
           .select(selectBase)
+          .eq("status", "active")
           .eq("subcategories.slug", subcategory)
           .eq("subcategories.collections.slug", collection)
           .order("created_at", { ascending: false });
@@ -516,8 +518,8 @@ export async function getProductsForListing(
         return {
           id: row.slug,
           name: row.name,
-          imageSrc: optimizeCloudinaryUrl(row.main_image_url, 1200),
-          hoverImageSrc: row.hover_image_url ? optimizeCloudinaryUrl(row.hover_image_url, 1200) : undefined,
+          imageSrc: optimizeCloudinaryUrl(row.main_image_url, 800),
+          hoverImageSrc: row.hover_image_url ? optimizeCloudinaryUrl(row.hover_image_url, 800) : undefined,
           description: row.description ?? null,
           detailsEyebrow: row.details_eyebrow ?? null,
           detailsTagline: row.details_tagline ?? null,
@@ -550,6 +552,7 @@ export async function getProductModalDetails(
       const first = await supabase
         .from("products")
         .select(selectExtended)
+        .eq("status", "active")
         .eq("slug", slug)
         .eq("subcategories.slug", subcategory)
         .eq("subcategories.collections.slug", collection)
@@ -571,6 +574,7 @@ export async function getProductModalDetails(
         const second = await supabase
           .from("products")
           .select(selectBase)
+          .eq("status", "active")
           .eq("slug", slug)
           .eq("subcategories.slug", subcategory)
           .eq("subcategories.collections.slug", collection)

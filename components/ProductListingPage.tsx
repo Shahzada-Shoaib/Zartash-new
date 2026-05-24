@@ -49,10 +49,18 @@ function ProductListingPageInner({
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [modalDetailsById, setModalDetailsById] = useState<Record<string, ProductModalDetails | undefined>>({});
   const [loadingModalId, setLoadingModalId] = useState<string | null>(null);
+  const [canHover, setCanHover] = useState(false);
   const inFlightRef = useRef(new Set<string>());
-  const preloadedImageUrlsRef = useRef(new Set<string>());
   const mobileCarouselRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setCanHover(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const selectedModalDetails = selectedProduct ? modalDetailsById[selectedProduct.id] : undefined;
 
@@ -68,35 +76,6 @@ function ProductListingPageInner({
       detailsTagline: product.detailsTagline,
     };
   }, []);
-
-  const preloadImage = useCallback(async (url: string | undefined) => {
-    if (!url || preloadedImageUrlsRef.current.has(url)) return;
-
-    await new Promise<void>((resolve) => {
-      const img = new window.Image();
-      img.src = url;
-      if (img.complete) {
-        preloadedImageUrlsRef.current.add(url);
-        resolve();
-        return;
-      }
-      img.onload = () => {
-        preloadedImageUrlsRef.current.add(url);
-        resolve();
-      };
-      img.onerror = () => resolve();
-    });
-  }, []);
-
-  const preloadPrimaryImages = useCallback(
-    async (product: Product) => {
-      await Promise.all([
-        preloadImage(product.imageSrc),
-        preloadImage(product.hoverImageSrc),
-      ]);
-    },
-    [preloadImage],
-  );
 
   const fetchModalDetails = useCallback(
     async (product: Product) => {
@@ -116,9 +95,6 @@ function ProductListingPageInner({
         }
         const payload = (await response.json()) as { ok: boolean; product: ProductModalDetails };
         setModalDetailsById((prev) => ({ ...prev, [productId]: payload.product }));
-        void Promise.all(
-          payload.product.gallerySrcs.map((src) => preloadImage(src)),
-        );
       } catch {
         setModalDetailsById((prev) => ({ ...prev, [productId]: toFallbackDetails(product) }));
       } finally {
@@ -126,7 +102,7 @@ function ProductListingPageInner({
         setLoadingModalId((current) => (current === productId ? null : current));
       }
     },
-    [collectionSlug, modalDetailsById, preloadImage, subcategorySlug, toFallbackDetails],
+    [collectionSlug, modalDetailsById, subcategorySlug, toFallbackDetails],
   );
 
   const modalImages = useMemo(() => {
@@ -140,12 +116,14 @@ function ProductListingPageInner({
     };
     // Keep first two images stable to avoid modal "jerk" on API swap.
     push(selectedProduct.imageSrc);
-    push(selectedProduct.hoverImageSrc);
+    if (canHover) {
+      push(selectedProduct.hoverImageSrc);
+    }
     for (const url of selectedModalDetails?.gallerySrcs ?? []) {
       push(url);
     }
     return ordered;
-  }, [selectedProduct, selectedModalDetails]);
+  }, [canHover, selectedProduct, selectedModalDetails]);
 
   const bookWhatsAppHref = useMemo(() => {
     const phone = "923205712222";
@@ -206,37 +184,7 @@ function ProductListingPageInner({
   useEffect(() => {
     if (!selectedProduct) return;
     void fetchModalDetails(selectedProduct);
-    void preloadPrimaryImages(selectedProduct);
-  }, [fetchModalDetails, preloadPrimaryImages, selectedProduct]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const warmCache = async () => {
-      for (const product of pageData.products) {
-        if (cancelled) return;
-        await preloadPrimaryImages(product);
-      }
-    };
-
-    const schedule = () => {
-      void warmCache();
-    };
-
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(schedule, { timeout: 1200 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(idleId);
-      };
-    }
-
-    const timeoutId = globalThis.setTimeout(schedule, 300);
-    return () => {
-      cancelled = true;
-      globalThis.clearTimeout(timeoutId);
-    };
-  }, [pageData.products, preloadPrimaryImages]);
+  }, [fetchModalDetails, selectedProduct]);
 
   useEffect(() => {
     if (!selectedProduct) return;
@@ -261,19 +209,10 @@ function ProductListingPageInner({
                   aria-label={`Open details for ${displayName(product)}`}
                   className="relative w-full text-left"
                   onPointerEnter={() => {
-                    void preloadPrimaryImages(product);
-                    void fetchModalDetails(product);
-                  }}
-                  onTouchStart={() => {
-                    void preloadPrimaryImages(product);
-                    void fetchModalDetails(product);
-                  }}
-                  onFocus={() => {
-                    void preloadPrimaryImages(product);
+                    if (!canHover) return;
                     void fetchModalDetails(product);
                   }}
                   onClick={() => {
-                    void preloadPrimaryImages(product);
                     void fetchModalDetails(product);
                     router.replace(
                       `${pathname}?product=${encodeURIComponent(product.id)}`,
@@ -288,19 +227,26 @@ function ProductListingPageInner({
                       fill
                       className="object-cover"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
-                      priority={index < 8}
+                      priority={index < 2}
+                      loading={index < 2 ? undefined : "lazy"}
                     />
-                    <Image
-                      src={product.hoverImageSrc ?? product.imageSrc}
-                      alt={`${displayName(product)} detail image`}
-                      fill
-                      className="object-cover opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
-                      sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
-                      loading="lazy"
-                      fetchPriority="low"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,rgba(255,255,255,0)_35%,rgba(255,255,255,0.22)_50%,rgba(255,255,255,0)_65%)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" />
-                    <div className="pointer-events-none absolute inset-0 ring-1 ring-black/0 group-hover:ring-black/10 group-focus-within:ring-black/10" />
+                    {canHover && product.hoverImageSrc ? (
+                      <Image
+                        src={product.hoverImageSrc}
+                        alt={`${displayName(product)} detail image`}
+                        fill
+                        className="object-cover opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                        sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
+                        loading="lazy"
+                        fetchPriority="low"
+                      />
+                    ) : null}
+                    {canHover ? (
+                      <>
+                        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(112deg,rgba(255,255,255,0)_35%,rgba(255,255,255,0.22)_50%,rgba(255,255,255,0)_65%)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100" />
+                        <div className="pointer-events-none absolute inset-0 ring-1 ring-black/0 group-hover:ring-black/10 group-focus-within:ring-black/10" />
+                      </>
+                    ) : null}
                   </div>
                 </button>
               </article>
@@ -373,6 +319,7 @@ function ProductListingPageInner({
                         sizes="100vw"
                         className="object-contain bg-black"
                         priority={index === 0}
+                        loading={index === 0 ? undefined : "lazy"}
                       />
                     </div>
                   ))}
@@ -477,6 +424,7 @@ function ProductListingPageInner({
                         fill
                         sizes="48px"
                         className="object-cover"
+                        loading="lazy"
                       />
                     </button>
                   );
