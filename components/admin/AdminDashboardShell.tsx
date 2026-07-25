@@ -11,8 +11,8 @@ type AdminDashboardShellProps = {
 };
 
 const tabs: { id: AdminTab; label: string }[] = [
-  { id: "collections", label: "Collections" },
-  { id: "subcategories", label: "Subcategories" },
+  // { id: "collections", label: "Collections" },
+  // { id: "subcategories", label: "Subcategories" },
   { id: "products", label: "Products" },
 ];
 
