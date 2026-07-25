@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type CollectionOption } from "@/lib/data/catalog";
 import { uploadProductImage } from "@/lib/cloudinary/upload";
@@ -21,9 +22,47 @@ export default function SubcategoryCreateSection({
   collections,
   action,
 }: SubcategoryCreateSectionProps) {
+  const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  async function deleteSubcategory(subcategoryId: string, subcategoryName: string) {
+    if (!window.confirm(`Delete "${subcategoryName}"? This cannot be undone.`)) return;
+
+    try {
+      setDeletingId(subcategoryId);
+      setMessage(null);
+      setError(null);
+      const response = await fetch("/api/admin/subcategories", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subcategoryId }),
+      });
+      const payload = (await response.json()) as ApiErrorPayload;
+      if (!response.ok) {
+        if (
+          "error" in payload &&
+          payload.error &&
+          typeof payload.error === "object" &&
+          typeof payload.error.message === "string"
+        ) {
+          throw new Error(payload.error.message);
+        }
+        throw new Error("Subcategory could not be deleted.");
+      }
+
+      setMessage(`"${subcategoryName}" deleted.`);
+      router.refresh();
+    } catch (deleteError) {
+      setError(
+        deleteError instanceof Error ? deleteError.message : "Subcategory could not be deleted.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   async function handleBannerUpload(
     file: File,
@@ -123,7 +162,17 @@ export default function SubcategoryCreateSection({
             <div className="mt-2 grid gap-3 md:grid-cols-2">
               {collection.subcategories.map((subcategory) => (
                 <div key={subcategory.id} className="rounded-md border border-zinc-200 p-3">
-                  <p className="text-sm font-medium">{subcategory.name}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-medium">{subcategory.name}</p>
+                    <button
+                      type="button"
+                      onClick={() => void deleteSubcategory(subcategory.id, subcategory.name)}
+                      disabled={deletingId === subcategory.id}
+                      className="rounded-md border border-red-200 px-2 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-60"
+                    >
+                      {deletingId === subcategory.id ? "Deleting..." : "Delete"}
+                    </button>
+                  </div>
                   <p className="mt-1 text-xs text-zinc-500">
                     Current: {subcategory.banner_image_url ? "Set" : "Not set"}
                   </p>

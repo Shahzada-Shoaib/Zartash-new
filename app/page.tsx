@@ -31,6 +31,12 @@ const collectionBanners = [
     href: "/florence",
     mobileObjectPositionClass: "object-[82%_30%]",
   },
+  {
+    title: "RTW",
+    imageSrc: "/DSC08174.webp",
+    href: "/rtw",
+    mobileObjectPositionClass: "object-[42%_30%]",
+  },
 ];
 
 export default function Home() {

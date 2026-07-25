@@ -148,6 +148,40 @@ export async function updateSubcategoryBanner(input: {
   }
 }
 
+export async function deleteEmptySubcategory(subcategoryId: string) {
+  const supabase = await createClient();
+  const { count, error: countError } = await supabase
+    .from("products")
+    .select("id", { count: "exact", head: true })
+    .eq("subcategory_id", subcategoryId);
+
+  if (countError) {
+    throw new Error(countError.message);
+  }
+  if ((count ?? 0) > 0) {
+    throw new Error("Delete or move this subcategory's products before deleting it.");
+  }
+
+  const { data: subcategory, error: readError } = await supabase
+    .from("subcategories")
+    .select("banner_image_public_id")
+    .eq("id", subcategoryId)
+    .single();
+  if (readError) {
+    throw new Error(readError.message);
+  }
+
+  const { error: deleteError } = await supabase
+    .from("subcategories")
+    .delete()
+    .eq("id", subcategoryId);
+  if (deleteError) {
+    throw new Error(deleteError.message);
+  }
+
+  return subcategory.banner_image_public_id as string | null;
+}
+
 function optimizeCloudinaryUrl(src: string, width: number) {
   if (!src.includes("res.cloudinary.com") || src.includes("/upload/f_auto")) {
     return src;

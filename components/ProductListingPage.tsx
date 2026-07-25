@@ -225,6 +225,7 @@ function ProductListingPageInner({
                       src={product.imageSrc}
                       alt={`${displayName(product)} image`}
                       fill
+                      unoptimized
                       className="object-cover"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
                       priority={index < 2}
@@ -235,6 +236,7 @@ function ProductListingPageInner({
                         src={product.hoverImageSrc}
                         alt={`${displayName(product)} detail image`}
                         fill
+                        unoptimized
                         className="object-cover opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
                         sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
                         loading="lazy"
@@ -316,6 +318,7 @@ function ProductListingPageInner({
                         src={src}
                         alt={`${displayName(selectedProduct)} preview ${index + 1}`}
                         fill
+                        unoptimized
                         sizes="100vw"
                         className="object-contain bg-black"
                         priority={index === 0}
@@ -339,6 +342,7 @@ function ProductListingPageInner({
                       src={currentImage}
                       alt={`${displayName(selectedProduct)} preview`}
                       fill
+                      unoptimized
                       sizes="(min-width: 768px) 58vw, 100vw"
                       className="object-contain bg-black"
                       priority
@@ -422,6 +426,7 @@ function ProductListingPageInner({
                         src={src}
                         alt={`${displayName(selectedProduct)} thumbnail`}
                         fill
+                        unoptimized
                         sizes="48px"
                         className="object-cover"
                         loading="lazy"

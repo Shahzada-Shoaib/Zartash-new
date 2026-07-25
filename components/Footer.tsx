@@ -19,6 +19,7 @@ const collectionLinks = [
   { label: "Heritage", href: "/heritage" },
   { label: "Classic", href: "/classic" },
   { label: "Florence", href: "/florence" },
+  { label: "RTW", href: "/rtw" },
   { label: "Request an appointment", href: "https://wa.me/923205712222" },
 ];
 

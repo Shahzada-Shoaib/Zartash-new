@@ -10,6 +10,7 @@ const COLLECTIONS = [
   { label: "Classic", href: "/classic" },
   { label: "Heritage", href: "/heritage" },
   { label: "Florence", href: "/florence" },
+  { label: "RTW", href: "/rtw" },
 ] as const;
 
 export default function CollectionsMenu() {
