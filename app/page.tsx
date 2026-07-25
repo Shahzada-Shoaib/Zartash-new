@@ -33,7 +33,7 @@ const collectionBanners = [
   },
   {
     title: "RTW",
-    imageSrc: "/DSC08174.webp",
+    imageSrc: "/rtw-banner.jpeg",
     href: "/rtw",
     mobileObjectPositionClass: "object-[42%_30%]",
   },
