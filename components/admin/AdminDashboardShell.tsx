@@ -44,6 +44,11 @@ export default function AdminDashboardShell({
             );
           })}
         </nav>
+        <form action="/admin/logout" method="post" className="mt-4 border-t border-zinc-200 pt-3">
+          <button type="submit" className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-600 hover:bg-zinc-100">
+            Logout
+          </button>
+        </form>
       </aside>
 
       <section className="flex-1">
