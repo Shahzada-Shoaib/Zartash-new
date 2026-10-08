@@ -396,10 +396,16 @@ function ProductListingPageInner({
                 {(selectedProduct.detailsTagline)?.trim() ||
                   "Made to measure"}
               </p> */}
-              <p className="mt-3 text-sm leading-6 text-zinc-200/90">
+              {/* <p className="mt-3 text-sm leading-6 text-zinc-200/90">
                 {(selectedProduct.description)?.trim() ||
                   "Signature tailoring, hand-finished details, and couture-level fabric work crafted for timeless elegance."}
+              </p> */}
+
+               <p className="mt-3 text-sm leading-6 text-zinc-200/90">
+                {selectedProduct.description?.trim()}
               </p>
+
+
               {loadingModalId === selectedProduct.id ? (
                 <p className="mt-2 text-[10px] uppercase tracking-[0.24em] text-zinc-400">
                   Loading gallery...

@@ -47,7 +47,7 @@ export default function SignatureBanner({
               fontFamily: "__bembo_669b76",
               fontWeight: 400,
               fontStyle: "normal",
-              fontSize: "32px",
+              fontSize: "28px",
               lineHeight: "28.8px",
               letterSpacing: "0",
               textAlign: "center",

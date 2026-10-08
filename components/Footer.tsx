@@ -20,6 +20,7 @@ const collectionLinks = [
   { label: "Classic", href: "/classic" },
   { label: "Florence", href: "/florence" },
   { label: "RTW", href: "/rtw" },
+  { label: "Bridal Fall/Winter 2026", href: "/bridal-fall-winter-2026" },
   { label: "Request an appointment", href: "https://wa.me/923205712222" },
 ];
 

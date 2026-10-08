@@ -6,7 +6,7 @@ import {
 } from "@/lib/cache/storefront";
 
 export function revalidateStorefrontCatalog() {
-  revalidateTag(STOREFRONT_CATALOG_TAG, "max");
+  revalidateTag(STOREFRONT_CATALOG_TAG, { expire: 0 });
   for (const path of getStorefrontCollectionPaths()) {
     revalidatePath(path);
   }
