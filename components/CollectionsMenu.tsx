@@ -11,7 +11,7 @@ const COLLECTIONS = [
   { label: "Heritage", href: "/heritage" },
   { label: "Florence", href: "/florence" },
   { label: "RTW", href: "/rtw" },
-  { label: "Bridal Fall/Winter 2026", href: "/bridal-fall-winter-2026" },
+  { label: "Bridal Collection 26", href: "/bridal-collection-26" },
 ] as const;
 
 export default function CollectionsMenu() {
