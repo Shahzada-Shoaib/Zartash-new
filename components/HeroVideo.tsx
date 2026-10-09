@@ -12,6 +12,7 @@ export default function HeroVideo() {
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
+  const [videoSrc, setVideoSrc] = useState<string>();
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,9 +29,17 @@ export default function HeroVideo() {
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (!shouldLoadVideo) return;
+    const src = window.innerWidth < 640
+      ? "/hero-video-mob.mp4"
+      : "/hero-video1.mp4";
+
+    queueMicrotask(() => setVideoSrc(src));
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadVideo || !videoSrc) return;
     videoRef.current?.play().catch(() => {});
-  }, [shouldLoadVideo]);
+  }, [shouldLoadVideo, videoSrc]);
 
   const hideThumbnail = reducedMotion === false && videoReady;
   const showVideoLoader = reducedMotion !== true && !videoReady;
@@ -54,7 +63,7 @@ export default function HeroVideo() {
       <video
         ref={videoRef}
         className="relative z-0 h-full w-full object-cover object-[50%_30%] sm:object-center"
-        src={shouldLoadVideo ? "/hero-video.mp4" : undefined}
+        src={shouldLoadVideo ? videoSrc : undefined}
         preload={shouldLoadVideo ? "metadata" : "none"}
         autoPlay
         muted
@@ -67,7 +76,9 @@ export default function HeroVideo() {
         onError={() => {
           setVideoReady(true);
         }}
-      />
+      >
+        Your browser does not support the video tag.
+      </video>
       {showVideoLoader ? <FullPageLoader /> : null}
 
       <div className="absolute bottom-6 left-1/2 z-20 flex w-full max-w-full -translate-x-1/2 flex-col items-center gap-4 px-4 sm:px-6">
