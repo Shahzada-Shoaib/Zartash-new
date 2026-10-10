@@ -15,12 +15,12 @@ const bodyTypography: CSSProperties = {
 } as CSSProperties;
 
 const collectionLinks = [
+  { label: "Bridal Collection 26", href: "/bridal-collection-26" },
   { label: "Signature", href: "/signature" },
   { label: "Heritage", href: "/heritage" },
   { label: "Classic", href: "/classic" },
   { label: "Florence", href: "/florence" },
   { label: "RTW", href: "/rtw" },
-  { label: "Bridal Collection 26", href: "/bridal-collection-26" },
   { label: "Request an appointment", href: "https://wa.me/923205712222" },
 ];
 

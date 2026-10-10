@@ -8,6 +8,12 @@ export const dynamic = "force-static";
 
 const collectionBanners = [
   {
+    title: "Bridal Collection 26",
+    imageSrc: "/home-page/bridal-collection.webp",
+    href: "/bridal-collection-26",
+    mobileObjectPositionClass: "object-[50%_30%]",
+  },
+  {
     title: "Signature",
     imageSrc: "/home-page/signature.avif",
     href: "/signature",
@@ -37,12 +43,7 @@ const collectionBanners = [
     href: "/rtw",
     mobileObjectPositionClass: "object-[42%_30%]",
   },
-  {
-    title: "Bridal Collection 26",
-    imageSrc: "/home-page/bridal-collection.webp",
-    href: "/bridal-collection-26",
-    mobileObjectPositionClass: "object-[50%_30%]",
-  },
+  
 ];
 
 export default function Home() {

@@ -6,12 +6,13 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getMotionValue } from "@/components/motion";
 
 const COLLECTIONS = [
+  { label: "Bridal Collection 26", href: "/bridal-collection-26" },
   { label: "Signature", href: "/signature" },
   { label: "Classic", href: "/classic" },
   { label: "Heritage", href: "/heritage" },
   { label: "Florence", href: "/florence" },
   { label: "RTW", href: "/rtw" },
-  { label: "Bridal Collection 26", href: "/bridal-collection-26" },
+
 ] as const;
 
 export default function CollectionsMenu() {
