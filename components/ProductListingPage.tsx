@@ -88,7 +88,7 @@ function ProductListingPageInner({
       try {
         const response = await fetch(
           `/api/storefront/products/${collectionSlug}/${subcategorySlug}/${productId}`,
-          { cache: "force-cache" },
+          { cache: "no-store" },
         );
         if (!response.ok) {
           throw new Error("Failed to load product details.");
@@ -144,14 +144,23 @@ function ProductListingPageInner({
   }, []);
 
   const closeModal = useCallback(() => {
+    const productId = selectedProduct?.id;
     setSelectedProduct(null);
     setActiveImageIndex(0);
+    if (productId) {
+      setModalDetailsById((prev) => {
+        if (prev[productId] === undefined) return prev;
+        const next = { ...prev };
+        delete next[productId];
+        return next;
+      });
+    }
     if (!searchParams.has("product")) return;
     const next = new URLSearchParams(searchParams.toString());
     next.delete("product");
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [pathname, router, searchParams]);
+  }, [pathname, router, searchParams, selectedProduct?.id]);
 
   const productIdFromUrl = searchParams.get("product");
 
@@ -291,7 +300,7 @@ function ProductListingPageInner({
             exit={getMotionValue(shouldReduceMotion, { opacity: 0, y: 10, scale: 0.99 }, { opacity: 1, y: 0, scale: 1 })}
             transition={{ duration: getMotionValue(shouldReduceMotion, MODAL_PANEL_DURATION, 0) }}
           >
-            <div className="relative min-h-[190px] flex-1 bg-black/35 md:min-h-0">
+            <div className="relative aspect-[3/4] w-full shrink-0 bg-black/35 md:h-full md:w-auto md:flex-none">
               <button
                 type="button"
                 onClick={closeModal}
@@ -372,7 +381,7 @@ function ProductListingPageInner({
               ) : null}
             </div>
 
-            <div className="flex w-full flex-col border-t border-white/10 p-4 text-zinc-100 md:w-[42%] md:border-l md:border-t-0 md:p-8">
+            <div className="flex w-full flex-col border-t border-white/10 p-4 text-zinc-100 md:min-w-0 md:flex-1 md:overflow-y-auto md:border-l md:border-t-0 md:p-8">
               <button
                 type="button"
                 onClick={closeModal}

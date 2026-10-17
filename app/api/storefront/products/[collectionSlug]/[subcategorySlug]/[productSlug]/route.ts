@@ -7,8 +7,7 @@ type Params = {
   productSlug: string;
 };
 
-export const dynamic = "force-static";
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 function createErrorResponse(message: string, status: number) {
   return NextResponse.json(
@@ -16,7 +15,7 @@ function createErrorResponse(message: string, status: number) {
     {
       status,
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=86400",
+        "Cache-Control": "no-store, max-age=0",
       },
     },
   );
@@ -40,7 +39,7 @@ export async function GET(
       { ok: true, product },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=86400",
+          "Cache-Control": "no-store, max-age=0",
         },
       },
     );
