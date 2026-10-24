@@ -235,7 +235,7 @@ function ProductListingPageInner({
                       alt={`${displayName(product)} image`}
                       fill
                       unoptimized
-                      className="object-contain"
+                      className="object-cover"
                       sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
                       priority={index < 2}
                       loading={index < 2 ? undefined : "lazy"}
@@ -246,7 +246,7 @@ function ProductListingPageInner({
                         alt={`${displayName(product)} detail image`}
                         fill
                         unoptimized
-                        className="object-contain opacity-0 [clip-path:polygon(100%_0,100%_0,0_100%,0_100%)] transition-[clip-path,opacity] duration-500 ease-out group-hover:opacity-100 group-hover:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] group-focus-within:opacity-100 group-focus-within:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] motion-reduce:transition-none"
+                        className="object-cover opacity-0 [clip-path:polygon(100%_0,100%_0,0_100%,0_100%)] transition-[clip-path,opacity] duration-500 ease-out group-hover:opacity-100 group-hover:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] group-focus-within:opacity-100 group-focus-within:[clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] motion-reduce:transition-none"
                         sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 29vw, (min-width: 640px) 45vw, 92vw"
                         loading="lazy"
                         fetchPriority="low"
