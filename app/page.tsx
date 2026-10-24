@@ -23,7 +23,7 @@ const collectionBanners = [
     title: "Classic",
     imageSrc: "/home-page/classic.webp",
     href: "/classic",
-    mobileObjectPositionClass: "object-[12%_30%]",
+    mobileObjectPositionClass: "object-[52%_30%]",
   },
   {
     title: "Heritage",
