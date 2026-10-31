@@ -40,12 +40,19 @@ const descriptionStyle = {
 export default function CollectionPageLayout({ banners }: CollectionPageLayoutProps) {
   const shouldReduceMotion = useReducedMotion();
   const [imageLoadedByHref, setImageLoadedByHref] = useState<Record<string, boolean>>({});
+  const [imageAspectRatioByHref, setImageAspectRatioByHref] = useState<Record<string, number>>(
+    {},
+  );
 
-  const markBannerImageLoaded = useCallback((href: string) => {
+  const markBannerImageLoaded = useCallback((href: string, aspectRatio?: number) => {
     setImageLoadedByHref((prev) => {
       if (prev[href]) return prev;
       return { ...prev, [href]: true };
     });
+
+    if (aspectRatio && Number.isFinite(aspectRatio)) {
+      setImageAspectRatioByHref((prev) => ({ ...prev, [href]: aspectRatio }));
+    }
   }, []);
 
   return (
@@ -76,16 +83,22 @@ export default function CollectionPageLayout({ banners }: CollectionPageLayoutPr
           key={`${banner.title}-${index}`}
           href={banner.href}
           aria-label={`${banner.title} banner`}
-          className="relative block h-[23svh] w-full overflow-hidden sm:h-[clamp(280px,23.4vw,448px)]"
+          className="relative block w-full overflow-hidden bg-black"
+          style={{ aspectRatio: imageAspectRatioByHref[banner.href] ?? "1914 / 448" }}
         >
           <Image
             src={banner.imageSrc}
             alt={banner.title}
             fill
-            priority={index === 0}
-            className={`object-cover ${imagePositionClass}`}
+            preload={index === 0}
+            className={`object-contain ${imagePositionClass}`}
             sizes="100vw"
-            onLoadingComplete={() => markBannerImageLoaded(banner.href)}
+            onLoad={(event) =>
+              markBannerImageLoaded(
+                banner.href,
+                event.currentTarget.naturalWidth / event.currentTarget.naturalHeight,
+              )
+            }
             onError={() => markBannerImageLoaded(banner.href)}
           />
           <div className="absolute inset-0 bg-black/35" />

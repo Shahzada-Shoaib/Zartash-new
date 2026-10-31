@@ -8,13 +8,13 @@ export const revalidate = 300;
 export default async function SignaturePage() {
   const fallbackBanners = [
     { title: "Bridal", imageSrc: "/sig-bri.avif", href: "/signature/bridal" },
-    { title: "Formal", imageSrc: "/sig-formal.webp", href: "/signature/formal" },
+    { title: "Formal", imageSrc: "/sig-for.avif", href: "/signature/formal" },
   ];
   const banners = await getCollectionBanners("signature", fallbackBanners);
 
   return (
     <>
-      <CollectionPageLayout banners={banners} />
+      <CollectionPageLayout banners={banners} />  
       <Footer />
     </>
   );
