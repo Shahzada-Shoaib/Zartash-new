@@ -51,7 +51,7 @@ export default function Home() {
     <div className="min-h-screen bg-zinc-50 font-sans">
       <h1 className="sr-only">ZARTASH Couture — bridal and couture in Lahore</h1>
       <main>
-        <section className="relative z-0 -mt-[5.5rem]">
+        <section className="relative z-0">
           <HeroVideo />
         </section>
         <Collections />

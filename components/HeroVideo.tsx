@@ -31,7 +31,7 @@ export default function HeroVideo() {
   useEffect(() => {
     const src = window.innerWidth < 640
       ? "/hero-video-mob.mp4"
-      : "/hero-video2.mp4";
+      : "/hero-video.mp4";
 
     queueMicrotask(() => setVideoSrc(src));
   }, []);
