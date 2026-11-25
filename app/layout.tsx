@@ -32,7 +32,10 @@ export const metadata: Metadata = {
     shortcut: ["/bird.svg"],
   },
   verification: {
-    google: "Q4TR3zMEKwSrYKAoG1FrFiy1ywszc2unaeAvt0Yy6aw",
+    google: [
+      "Q4TR3zMEKwSrYKAoG1FrFiy1ywszc2unaeAvt0Yy6aw",
+      "Wha8AcRtzG9k5G7VmdfLRVnyXSew0z-_Qe-Isn6FZJ8",
+    ],
   },
 };
 
