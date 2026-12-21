@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate-storefront";
-import { cloudinary } from "@/lib/cloudinary/server";
+import { deleteLocalUpload } from "@/lib/uploads/local";
 import { deleteEmptySubcategory } from "@/lib/data/catalog";
 
 type DeletePayload = {
@@ -25,14 +25,7 @@ export async function DELETE(request: Request) {
 
     const bannerPublicId = await deleteEmptySubcategory(payload.subcategoryId);
     if (bannerPublicId) {
-      try {
-        await cloudinary.uploader.destroy(bannerPublicId, {
-          resource_type: "image",
-          invalidate: true,
-        });
-      } catch {
-        // The database deletion succeeded; an old banner must not block it.
-      }
+      await deleteLocalUpload(bannerPublicId);
     }
 
     revalidateStorefrontCatalog();

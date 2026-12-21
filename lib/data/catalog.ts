@@ -4,10 +4,7 @@ import {
   getCollectionTag,
   getListingTag,
 } from "@/lib/cache/storefront";
-import { createPublicClient } from "@/lib/supabase/public-server";
-import { createClient as createAdminClient } from "@/lib/supabase/server";
-
-const createClient = createAdminClient;
+import { query, queryOne, toIsoString, withTransaction } from "@/lib/db";
 
 export type CollectionOption = {
   id: string;
@@ -87,47 +84,83 @@ export type ProductUpdateInput = {
   hover_image_public_id: string | null;
 };
 
+type CollectionRow = {
+  id: string;
+  name: string;
+  slug: string;
+  subcategories: CollectionOption["subcategories"] | string;
+};
+
+type AdminProductRow = {
+  id: string;
+  subcategory_id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  details_eyebrow: string | null;
+  details_tagline: string | null;
+  status: ProductStatus;
+  main_image_url: string;
+  hover_image_url: string | null;
+  main_image_public_id: string | null;
+  hover_image_public_id: string | null;
+  created_at: Date | string;
+  subcategory_slug: string;
+  subcategory_name: string;
+  collection_slug: string;
+  collection_name: string;
+  gallery: AdminProductGalleryImage[] | string | null;
+};
+
+function parseJsonArray<T>(value: T[] | string | null | undefined): T[] {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  return JSON.parse(value) as T[];
+}
+
 export async function getCollectionsWithSubcategories() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("collections")
-    .select("id,name,slug,subcategories(id,name,slug,banner_image_url,banner_image_public_id)")
-    .eq("is_active", true)
-    .order("name", { ascending: true });
+  const rows = await query<CollectionRow>(
+    `select
+        c.id,
+        c.name,
+        c.slug,
+        coalesce(
+          json_agg(
+            json_build_object(
+              'id', s.id,
+              'name', s.name,
+              'slug', s.slug,
+              'banner_image_url', s.banner_image_url,
+              'banner_image_public_id', s.banner_image_public_id
+            )
+            order by s.name
+          ) filter (where s.id is not null),
+          '[]'::json
+        ) as subcategories
+      from collections c
+      left join subcategories s on s.collection_id = c.id
+      where c.is_active = true
+      group by c.id
+      order by c.name asc`,
+  );
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return (data ?? []).map((collection) => ({
+  return rows.map((collection) => ({
     id: collection.id,
     name: collection.name,
     slug: collection.slug,
-    subcategories: (collection.subcategories ?? []).sort((a, b) => a.name.localeCompare(b.name)),
+    subcategories: parseJsonArray(collection.subcategories).sort((a, b) => a.name.localeCompare(b.name)),
   })) as CollectionOption[];
 }
 
 export async function createCollection(input: { name: string; slug: string }) {
-  const supabase = await createClient();
-  const { error } = await supabase.from("collections").insert({
-    name: input.name,
-    slug: input.slug,
-  });
-  if (error) {
-    throw new Error(error.message);
-  }
+  await query("insert into collections (name, slug) values ($1, $2)", [input.name, input.slug]);
 }
 
 export async function createSubcategory(input: { collectionId: string; name: string; slug: string }) {
-  const supabase = await createClient();
-  const { error } = await supabase.from("subcategories").insert({
-    collection_id: input.collectionId,
-    name: input.name,
-    slug: input.slug,
-  });
-  if (error) {
-    throw new Error(error.message);
-  }
+  await query(
+    "insert into subcategories (collection_id, name, slug) values ($1, $2, $3)",
+    [input.collectionId, input.name, input.slug],
+  );
 }
 
 export async function updateSubcategoryBanner(input: {
@@ -135,58 +168,37 @@ export async function updateSubcategoryBanner(input: {
   bannerImageUrl: string;
   bannerImagePublicId: string;
 }) {
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("subcategories")
-    .update({
-      banner_image_url: input.bannerImageUrl,
-      banner_image_public_id: input.bannerImagePublicId,
-    })
-    .eq("id", input.subcategoryId);
-  if (error) {
-    throw new Error(error.message);
-  }
+  await query(
+    `update subcategories
+     set banner_image_url = $1, banner_image_public_id = $2
+     where id = $3`,
+    [input.bannerImageUrl, input.bannerImagePublicId, input.subcategoryId],
+  );
 }
 
 export async function deleteEmptySubcategory(subcategoryId: string) {
-  const supabase = await createClient();
-  const { count, error: countError } = await supabase
-    .from("products")
-    .select("id", { count: "exact", head: true })
-    .eq("subcategory_id", subcategoryId);
-
-  if (countError) {
-    throw new Error(countError.message);
-  }
-  if ((count ?? 0) > 0) {
+  const countRow = await queryOne<{ count: string }>(
+    "select count(*)::text as count from products where subcategory_id = $1",
+    [subcategoryId],
+  );
+  if (Number(countRow?.count ?? 0) > 0) {
     throw new Error("Delete or move this subcategory's products before deleting it.");
   }
 
-  const { data: subcategory, error: readError } = await supabase
-    .from("subcategories")
-    .select("banner_image_public_id")
-    .eq("id", subcategoryId)
-    .single();
-  if (readError) {
-    throw new Error(readError.message);
+  const subcategory = await queryOne<{ banner_image_public_id: string | null }>(
+    "select banner_image_public_id from subcategories where id = $1",
+    [subcategoryId],
+  );
+  if (!subcategory) {
+    throw new Error("Subcategory not found.");
   }
 
-  const { error: deleteError } = await supabase
-    .from("subcategories")
-    .delete()
-    .eq("id", subcategoryId);
-  if (deleteError) {
-    throw new Error(deleteError.message);
-  }
-
-  return subcategory.banner_image_public_id as string | null;
+  await query("delete from subcategories where id = $1", [subcategoryId]);
+  return subcategory.banner_image_public_id;
 }
 
-function optimizeCloudinaryUrl(src: string, width: number) {
-  if (!src.includes("res.cloudinary.com") || src.includes("/upload/f_auto")) {
-    return src;
-  }
-  return src.replace("/upload/", `/upload/f_auto,q_auto,w_${width},c_limit/`);
+function optimizeCloudinaryUrl(src: string, _width: number) {
+  return src;
 }
 
 export async function getCollectionBanners(
@@ -195,14 +207,16 @@ export async function getCollectionBanners(
 ) {
   const cached = unstable_cache(
     async (slug: string, fallback: { title: string; imageSrc: string; href: string }[]) => {
-      const supabase = createPublicClient();
-      const { data, error } = await supabase
-        .from("subcategories")
-        .select("name,slug,banner_image_url,collections!inner(slug)")
-        .eq("collections.slug", slug)
-        .order("name", { ascending: true });
+      const data = await query<{ name: string; slug: string; banner_image_url: string | null }>(
+        `select s.name, s.slug, s.banner_image_url
+         from subcategories s
+         inner join collections c on c.id = s.collection_id
+         where c.slug = $1
+         order by s.name asc`,
+        [slug],
+      );
 
-      if (error || !data || data.length === 0) {
+      if (data.length === 0) {
         return fallback;
       }
 
@@ -235,250 +249,202 @@ export async function createProductWithImages(
   product: ProductInsertInput,
   galleryImages: ProductGalleryInsertInput[],
 ) {
-  const supabase = await createClient();
-  let { data, error } = await supabase.from("products").insert(product).select("id").single();
-  if (error && isMissingOptionalProductColumnsError(error)) {
-    if (hasStorefrontModalOverrides(product)) {
-      throw new Error(
-        "Storefront modal fields are not available in your database yet. Run the latest Supabase migration first.",
-      );
-    }
-    const {
-      subcategory_id,
-      name,
-      slug,
-      description,
-      status,
-      main_image_url,
-      hover_image_url,
-      main_image_public_id,
-      hover_image_public_id,
-    } = product;
-    ({ data, error } = await supabase
-      .from("products")
-      .insert({
-        subcategory_id,
-        name,
-        slug,
-        description,
-        status,
-        main_image_url,
-        hover_image_url,
-        main_image_public_id,
-        hover_image_public_id,
-      })
-      .select("id")
-      .single());
-  }
-  if (error || !data) {
-    throw new Error(error?.message ?? "Failed to create product.");
-  }
-
-  if (galleryImages.length > 0) {
-    const { error: galleryError } = await supabase.from("product_images").insert(
-      galleryImages.map((image) => ({
-        ...image,
-        product_id: data.id,
-      })),
+  return withTransaction(async (client) => {
+    const inserted = await client.query<{ id: string }>(
+      `insert into products (
+          subcategory_id, name, slug, description, details_eyebrow, details_tagline,
+          status, main_image_url, hover_image_url, main_image_public_id, hover_image_public_id
+        ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+        returning id`,
+      [
+        product.subcategory_id,
+        product.name,
+        product.slug,
+        product.description,
+        product.details_eyebrow,
+        product.details_tagline,
+        product.status,
+        product.main_image_url,
+        product.hover_image_url,
+        product.main_image_public_id,
+        product.hover_image_public_id,
+      ],
     );
 
-    if (galleryError) {
-      throw new Error(galleryError.message);
+    const productId = inserted.rows[0]?.id;
+    if (!productId) {
+      throw new Error("Failed to create product.");
     }
-  }
 
-  return data.id;
-}
+    for (const image of galleryImages) {
+      await client.query(
+        `insert into product_images (product_id, image_url, public_id, sort_order)
+         values ($1, $2, $3, $4)`,
+        [productId, image.image_url, image.public_id, image.sort_order],
+      );
+    }
 
-function unwrapJoinedRow<T>(value: T | T[] | null | undefined): T | undefined {
-  if (value == null) return undefined;
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** Until DB migration adds modal columns, PostgREST errors — retry without them. */
-function isMissingOptionalProductColumnsError(error: { message?: string } | null) {
-  const msg = error?.message ?? "";
-  const isMissingColumnMessage =
-    /does not exist/i.test(msg) || /could not find .* in the schema cache/i.test(msg);
-  if (!isMissingColumnMessage) return false;
-  return (
-    msg.includes("details_eyebrow") ||
-    msg.includes("details_tagline")
-  );
-}
-
-function hasStorefrontModalOverrides(input: {
-  details_eyebrow?: string | null;
-  details_tagline?: string | null;
-}) {
-  return Boolean(
-    input.details_eyebrow?.trim() ||
-      input.details_tagline?.trim(),
-  );
+    return productId;
+  });
 }
 
 export async function getProductsForAdmin() {
-  const supabase = await createClient();
-  const selectExtended =
-    "id,subcategory_id,name,slug,description,details_eyebrow,details_tagline,status,main_image_url,hover_image_url,main_image_public_id,hover_image_public_id,created_at,subcategories!inner(name,slug,collections!inner(name,slug)),product_images(id,image_url,public_id,sort_order)";
-  const selectBase =
-    "id,subcategory_id,name,slug,description,status,main_image_url,hover_image_url,main_image_public_id,hover_image_public_id,created_at,subcategories!inner(name,slug,collections!inner(name,slug)),product_images(id,image_url,public_id,sort_order)";
+  const rows = await query<AdminProductRow>(
+    `select
+        p.id,
+        p.subcategory_id,
+        p.name,
+        p.slug,
+        p.description,
+        p.details_eyebrow,
+        p.details_tagline,
+        p.status,
+        p.main_image_url,
+        p.hover_image_url,
+        p.main_image_public_id,
+        p.hover_image_public_id,
+        p.created_at,
+        s.slug as subcategory_slug,
+        s.name as subcategory_name,
+        c.slug as collection_slug,
+        c.name as collection_name,
+        coalesce(
+          json_agg(
+            json_build_object(
+              'id', i.id,
+              'image_url', i.image_url,
+              'public_id', i.public_id,
+              'sort_order', i.sort_order
+            )
+            order by i.sort_order
+          ) filter (where i.id is not null),
+          '[]'::json
+        ) as gallery
+      from products p
+      inner join subcategories s on s.id = p.subcategory_id
+      inner join collections c on c.id = s.collection_id
+      left join product_images i on i.product_id = p.id
+      group by p.id, s.slug, s.name, c.slug, c.name
+      order by p.created_at desc`,
+  );
 
-  const firstAdmin = await supabase.from("products").select(selectExtended).order("created_at", { ascending: false });
-  let adminRows = firstAdmin.data;
-  let adminError = firstAdmin.error;
-  if (adminError && isMissingOptionalProductColumnsError(adminError)) {
-    const secondAdmin = await supabase.from("products").select(selectBase).order("created_at", { ascending: false });
-    adminRows = secondAdmin.data as typeof firstAdmin.data;
-    adminError = secondAdmin.error;
-  }
-
-  if (adminError) {
-    throw new Error(adminError.message);
-  }
-
-  return (adminRows ?? []).map((item) => {
-    const subcategory = unwrapJoinedRow(item.subcategories);
-    const collection = unwrapJoinedRow(subcategory?.collections);
-    if (!subcategory || !collection) {
-      throw new Error("Product is missing subcategory or collection data.");
-    }
-
-    return {
-      id: item.id,
-      subcategory_id: item.subcategory_id,
-      name: item.name,
-      slug: item.slug,
-      description: item.description,
-      details_eyebrow: (item as { details_eyebrow?: string | null }).details_eyebrow ?? null,
-      details_tagline: (item as { details_tagline?: string | null }).details_tagline ?? null,
-      status: item.status as ProductStatus,
-      main_image_url: item.main_image_url,
-      hover_image_url: item.hover_image_url,
-      main_image_public_id: item.main_image_public_id,
-      hover_image_public_id: item.hover_image_public_id,
-      created_at: item.created_at,
-      subcategory_slug: subcategory.slug,
-      subcategory_name: subcategory.name,
-      collection_slug: collection.slug,
-      collection_name: collection.name,
-      gallery: (item.product_images ?? [])
-        .map((image) => ({
-          id: image.id,
-          image_url: image.image_url,
-          public_id: image.public_id,
-          sort_order: image.sort_order,
-        }))
-        .sort((a, b) => a.sort_order - b.sort_order),
-    };
-  }) as AdminProductRecord[];
+  return rows.map((item) => ({
+    id: item.id,
+    subcategory_id: item.subcategory_id,
+    name: item.name,
+    slug: item.slug,
+    description: item.description,
+    details_eyebrow: item.details_eyebrow ?? null,
+    details_tagline: item.details_tagline ?? null,
+    status: item.status,
+    main_image_url: item.main_image_url,
+    hover_image_url: item.hover_image_url,
+    main_image_public_id: item.main_image_public_id,
+    hover_image_public_id: item.hover_image_public_id,
+    created_at: toIsoString(item.created_at),
+    subcategory_slug: item.subcategory_slug,
+    subcategory_name: item.subcategory_name,
+    collection_slug: item.collection_slug,
+    collection_name: item.collection_name,
+    gallery: parseJsonArray<AdminProductGalleryImage>(item.gallery).sort((a, b) => a.sort_order - b.sort_order),
+  })) as AdminProductRecord[];
 }
 
 export async function updateProductWithImages(
   product: ProductUpdateInput,
   galleryImages: ProductGalleryInsertInput[],
 ) {
-  const supabase = await createClient();
-  const baseUpdate = {
-    subcategory_id: product.subcategory_id,
-    name: product.name,
-    slug: product.slug,
-    description: product.description,
-    status: product.status,
-    main_image_url: product.main_image_url,
-    hover_image_url: product.hover_image_url,
-    main_image_public_id: product.main_image_public_id,
-    hover_image_public_id: product.hover_image_public_id,
-  };
-  const fullUpdate = {
-    ...baseUpdate,
-    details_eyebrow: product.details_eyebrow,
-    details_tagline: product.details_tagline,
-  };
-
-  let { error: productError } = await supabase.from("products").update(fullUpdate).eq("id", product.id);
-  if (productError && isMissingOptionalProductColumnsError(productError)) {
-    if (hasStorefrontModalOverrides(product)) {
-      throw new Error(
-        "Storefront modal fields are not available in your database yet. Run the latest Supabase migration first.",
-      );
-    }
-    ({ error: productError } = await supabase.from("products").update(baseUpdate).eq("id", product.id));
-  }
-
-  if (productError) {
-    throw new Error(productError.message);
-  }
-
-  const { error: deleteGalleryError } = await supabase
-    .from("product_images")
-    .delete()
-    .eq("product_id", product.id);
-
-  if (deleteGalleryError) {
-    throw new Error(deleteGalleryError.message);
-  }
-
-  if (galleryImages.length > 0) {
-    const { error: insertGalleryError } = await supabase.from("product_images").insert(
-      galleryImages.map((image, index) => ({
-        product_id: product.id,
-        image_url: image.image_url,
-        public_id: image.public_id,
-        sort_order: index,
-      })),
+  await withTransaction(async (client) => {
+    await client.query(
+      `update products set
+          subcategory_id = $1,
+          name = $2,
+          slug = $3,
+          description = $4,
+          details_eyebrow = $5,
+          details_tagline = $6,
+          status = $7,
+          main_image_url = $8,
+          hover_image_url = $9,
+          main_image_public_id = $10,
+          hover_image_public_id = $11
+        where id = $12`,
+      [
+        product.subcategory_id,
+        product.name,
+        product.slug,
+        product.description,
+        product.details_eyebrow,
+        product.details_tagline,
+        product.status,
+        product.main_image_url,
+        product.hover_image_url,
+        product.main_image_public_id,
+        product.hover_image_public_id,
+        product.id,
+      ],
     );
 
-    if (insertGalleryError) {
-      throw new Error(insertGalleryError.message);
+    await client.query("delete from product_images where product_id = $1", [product.id]);
+
+    for (const [index, image] of galleryImages.entries()) {
+      await client.query(
+        `insert into product_images (product_id, image_url, public_id, sort_order)
+         values ($1, $2, $3, $4)`,
+        [product.id, image.image_url, image.public_id, index],
+      );
     }
-  }
+  });
 }
 
 export async function getProductByIdForAdmin(productId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select(
-      "id,main_image_public_id,hover_image_public_id,product_images(id,public_id),subcategories!inner(slug,collections!inner(slug))",
-    )
-    .eq("id", productId)
-    .single();
+  const data = await queryOne<{
+    id: string;
+    main_image_public_id: string | null;
+    hover_image_public_id: string | null;
+    subcategory_slug: string;
+    collection_slug: string;
+    gallery_public_ids: string[] | string | null;
+  }>(
+    `select
+        p.id,
+        p.main_image_public_id,
+        p.hover_image_public_id,
+        s.slug as subcategory_slug,
+        c.slug as collection_slug,
+        coalesce(
+          json_agg(i.public_id order by i.sort_order) filter (where i.id is not null),
+          '[]'::json
+        ) as gallery_public_ids
+      from products p
+      inner join subcategories s on s.id = p.subcategory_id
+      inner join collections c on c.id = s.collection_id
+      left join product_images i on i.product_id = p.id
+      where p.id = $1
+      group by p.id, s.slug, c.slug`,
+    [productId],
+  );
 
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  const subcategory = unwrapJoinedRow(data.subcategories);
-  const collection = unwrapJoinedRow(subcategory?.collections);
-  if (!subcategory || !collection) {
-    throw new Error("Product is missing subcategory or collection data.");
+  if (!data) {
+    throw new Error("Product not found.");
   }
 
   return {
     id: data.id,
     mainImagePublicId: data.main_image_public_id,
     hoverImagePublicId: data.hover_image_public_id,
-    collectionSlug: collection.slug,
-    subcategorySlug: subcategory.slug,
-    galleryPublicIds: (data.product_images ?? []).map((image) => image.public_id),
+    collectionSlug: data.collection_slug,
+    subcategorySlug: data.subcategory_slug,
+    galleryPublicIds: parseJsonArray<string>(data.gallery_public_ids),
   };
 }
 
 export async function archiveProduct(productId: string) {
-  const supabase = await createClient();
-  const { error } = await supabase.from("products").update({ status: "archived" }).eq("id", productId);
-  if (error) {
-    throw new Error(error.message);
-  }
+  await query("update products set status = 'archived' where id = $1", [productId]);
 }
 
 export async function deleteProduct(productId: string) {
-  const supabase = await createClient();
-  const { error } = await supabase.from("products").delete().eq("id", productId);
-  if (error) {
-    throw new Error(error.message);
-  }
+  await query("delete from products where id = $1", [productId]);
 }
 
 export type ProductListingItem = {
@@ -508,57 +474,42 @@ export async function getProductsForListing(
 ): Promise<ProductListingItem[]> {
   const cached = unstable_cache(
     async (collection: string, subcategory: string): Promise<ProductListingItem[]> => {
-      const supabase = createPublicClient();
-      const selectExtended =
-        "slug,name,description,details_eyebrow,details_tagline,main_image_url,hover_image_url,subcategories!inner(slug,collections!inner(slug))";
-      const selectBase =
-        "slug,name,description,main_image_url,hover_image_url,subcategories!inner(slug,collections!inner(slug))";
+      const listingRows = await query<{
+        slug: string;
+        name: string;
+        description: string | null;
+        details_eyebrow: string | null;
+        details_tagline: string | null;
+        main_image_url: string;
+        hover_image_url: string | null;
+      }>(
+        `select
+            p.slug,
+            p.name,
+            p.description,
+            p.details_eyebrow,
+            p.details_tagline,
+            p.main_image_url,
+            p.hover_image_url
+          from products p
+          inner join subcategories s on s.id = p.subcategory_id
+          inner join collections c on c.id = s.collection_id
+          where p.status = 'active'
+            and s.slug = $1
+            and c.slug = $2
+          order by p.created_at desc`,
+        [subcategory, collection],
+      );
 
-      const firstListing = await supabase
-        .from("products")
-        .select(selectExtended)
-        .eq("status", "active")
-        .eq("subcategories.slug", subcategory)
-        .eq("subcategories.collections.slug", collection)
-        .order("created_at", { ascending: false });
-      let listingRows = firstListing.data;
-      let listingError = firstListing.error;
-      if (listingError && isMissingOptionalProductColumnsError(listingError)) {
-        const secondListing = await supabase
-          .from("products")
-          .select(selectBase)
-          .eq("status", "active")
-          .eq("subcategories.slug", subcategory)
-          .eq("subcategories.collections.slug", collection)
-          .order("created_at", { ascending: false });
-        listingRows = secondListing.data as typeof firstListing.data;
-        listingError = secondListing.error;
-      }
-
-      if (listingError) {
-        throw new Error(listingError.message);
-      }
-
-      return (listingRows ?? []).map((item) => {
-        const row = item as {
-          slug: string;
-          name: string;
-          description: string | null;
-          details_eyebrow?: string | null;
-          details_tagline?: string | null;
-          main_image_url: string;
-          hover_image_url: string | null;
-        };
-        return {
-          id: row.slug,
-          name: row.name,
-          imageSrc: optimizeCloudinaryUrl(row.main_image_url, 800),
-          hoverImageSrc: row.hover_image_url ? optimizeCloudinaryUrl(row.hover_image_url, 800) : undefined,
-          description: row.description ?? null,
-          detailsEyebrow: row.details_eyebrow ?? null,
-          detailsTagline: row.details_tagline ?? null,
-        };
-      });
+      return listingRows.map((row) => ({
+        id: row.slug,
+        name: row.name,
+        imageSrc: optimizeCloudinaryUrl(row.main_image_url, 800),
+        hoverImageSrc: row.hover_image_url ? optimizeCloudinaryUrl(row.hover_image_url, 800) : undefined,
+        description: row.description ?? null,
+        detailsEyebrow: row.details_eyebrow ?? null,
+        detailsTagline: row.details_tagline ?? null,
+      }));
     },
     ["products-for-listing", collectionSlug, subcategorySlug],
     {
@@ -577,53 +528,49 @@ export async function getProductModalDetails(
 ): Promise<ProductModalDetails | null> {
   const cached = unstable_cache(
     async (collection: string, subcategory: string, slug: string): Promise<ProductModalDetails | null> => {
-      const supabase = createPublicClient();
-      const selectExtended =
-        "slug,name,description,details_eyebrow,details_tagline,main_image_url,hover_image_url,product_images(image_url,sort_order),subcategories!inner(slug,collections!inner(slug))";
-      const selectBase =
-        "slug,name,description,main_image_url,hover_image_url,product_images(image_url,sort_order),subcategories!inner(slug,collections!inner(slug))";
-
-      const first = await supabase
-        .from("products")
-        .select(selectExtended)
-        .eq("status", "active")
-        .eq("slug", slug)
-        .eq("subcategories.slug", subcategory)
-        .eq("subcategories.collections.slug", collection)
-        .maybeSingle();
-
-      let row = first.data as {
+      const row = await queryOne<{
         slug: string;
         name: string;
         description: string | null;
-        details_eyebrow?: string | null;
-        details_tagline?: string | null;
+        details_eyebrow: string | null;
+        details_tagline: string | null;
         main_image_url: string;
         hover_image_url: string | null;
-        product_images?: { image_url: string; sort_order: number }[];
-      } | null;
-      let listingError = first.error;
+        gallery: { image_url: string; sort_order: number }[] | string | null;
+      }>(
+        `select
+            p.slug,
+            p.name,
+            p.description,
+            p.details_eyebrow,
+            p.details_tagline,
+            p.main_image_url,
+            p.hover_image_url,
+            coalesce(
+              json_agg(
+                json_build_object('image_url', i.image_url, 'sort_order', i.sort_order)
+                order by i.sort_order
+              ) filter (where i.id is not null),
+              '[]'::json
+            ) as gallery
+          from products p
+          inner join subcategories s on s.id = p.subcategory_id
+          inner join collections c on c.id = s.collection_id
+          left join product_images i on i.product_id = p.id
+          where p.status = 'active'
+            and p.slug = $1
+            and s.slug = $2
+            and c.slug = $3
+          group by p.id`,
+        [slug, subcategory, collection],
+      );
 
-      if (listingError && isMissingOptionalProductColumnsError(listingError)) {
-        const second = await supabase
-          .from("products")
-          .select(selectBase)
-          .eq("status", "active")
-          .eq("slug", slug)
-          .eq("subcategories.slug", subcategory)
-          .eq("subcategories.collections.slug", collection)
-          .maybeSingle();
-        row = second.data as typeof row;
-        listingError = second.error;
-      }
-
-      if (listingError) throw new Error(listingError.message);
       if (!row) return null;
 
-      const gallerySrcs = (row.product_images ?? [])
+      const gallerySrcs = parseJsonArray<{ image_url: string; sort_order: number }>(row.gallery)
         .slice()
         .sort((a, b) => a.sort_order - b.sort_order)
-        .map((r) => optimizeCloudinaryUrl(r.image_url, 1800));
+        .map((image) => optimizeCloudinaryUrl(image.image_url, 1800));
 
       return {
         id: row.slug,

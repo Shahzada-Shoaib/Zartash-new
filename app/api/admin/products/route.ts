@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidateStorefrontCatalog } from "@/lib/cache/revalidate-storefront";
-import { cloudinary } from "@/lib/cloudinary/server";
+import { deleteLocalUpload } from "@/lib/uploads/local";
 import {
   archiveProduct,
   createProductWithImages,
@@ -64,12 +64,7 @@ function isValidStatus(status: string): status is ProductPayload["status"] {
 }
 
 async function destroyCloudinaryAsset(publicId: string | null) {
-  if (!publicId) return;
-  try {
-    await cloudinary.uploader.destroy(publicId, { invalidate: true, resource_type: "image" });
-  } catch {
-    // Ignore cleanup failures to avoid blocking product edits.
-  }
+  await deleteLocalUpload(publicId);
 }
 
 function trimOrNull(value: string | null | undefined) {

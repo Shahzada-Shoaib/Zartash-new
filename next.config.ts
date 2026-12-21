@@ -6,9 +6,9 @@ const cspDirectives = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
+  "img-src 'self' data: blob:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com https://res.cloudinary.com",
+  "connect-src 'self'",
   "media-src 'self'",
   "frame-src 'self' https://www.google.com https://maps.google.com https://maps.app.goo.gl",
   "frame-ancestors 'self'",
@@ -21,13 +21,6 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   images: {
     unoptimized: false,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "/**",
-      },
-    ],
   },
   async headers() {
     const securityHeaders = [

@@ -1,11 +1,11 @@
-import { checkSupabaseConnection } from "@/lib/data/health";
+import { checkDatabaseConnection } from "@/lib/data/health";
 
-export default async function SupabaseTestPage() {
-  const result = await checkSupabaseConnection();
+export default async function DatabaseTestPage() {
+  const result = await checkDatabaseConnection();
 
   return (
     <main className="min-h-screen bg-white p-8 text-zinc-900">
-      <h1 className="mb-4 text-2xl font-semibold">Supabase Connection Test</h1>
+      <h1 className="mb-4 text-2xl font-semibold">Database Connection Test</h1>
 
       <p className="mb-2">
         Status:{" "}
@@ -18,7 +18,7 @@ export default async function SupabaseTestPage() {
         <p className="mb-4 text-sm text-red-700">
           Error: {result.error}
           {" - "}
-          Create a `health_check` table and add RLS policy if required.
+          Confirm PostgreSQL is running and `DATABASE_URL` is set, then run `postgres/schema.sql`.
         </p>
       )}
 

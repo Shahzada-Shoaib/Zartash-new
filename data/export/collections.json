@@ -1,0 +1,51 @@
+[
+  {
+    "id": "cf430dae-88f9-45c6-b37b-2d6074fb9e10",
+    "name": "Signature",
+    "slug": "signature",
+    "is_active": true,
+    "created_at": "2026-04-23T12:56:04.241856+00:00"
+  },
+  {
+    "id": "338f20d2-4cb9-40ff-be5b-93643949d334",
+    "name": "Classic",
+    "slug": "classic",
+    "is_active": true,
+    "created_at": "2026-04-23T12:56:04.241856+00:00"
+  },
+  {
+    "id": "07e7c11b-9298-44bd-803c-56afe0e19fad",
+    "name": "Heritage",
+    "slug": "heritage",
+    "is_active": true,
+    "created_at": "2026-04-23T12:56:04.241856+00:00"
+  },
+  {
+    "id": "dc324e56-ba5f-49a1-b9b5-1ba427a9186d",
+    "name": "Florence",
+    "slug": "florence",
+    "is_active": true,
+    "created_at": "2026-04-23T12:56:04.241856+00:00"
+  },
+  {
+    "id": "3ccbbc3b-9e95-428c-bc43-6366f4514113",
+    "name": "Ready to Wear",
+    "slug": "ready-to-wear",
+    "is_active": true,
+    "created_at": "2026-07-24T13:47:22.651004+00:00"
+  },
+  {
+    "id": "a1504a68-9ee6-4936-8222-bea2869bcffd",
+    "name": "RTW",
+    "slug": "rtw",
+    "is_active": true,
+    "created_at": "2026-07-24T14:01:52.25745+00:00"
+  },
+  {
+    "id": "8ae69c49-724c-428a-9b3a-250be2d4f1f3",
+    "name": "Bridal Collection Fall/Winter 2026",
+    "slug": "bridal-fall-winter-2026",
+    "is_active": true,
+    "created_at": "2026-10-08T11:10:40.042053+00:00"
+  }
+]
