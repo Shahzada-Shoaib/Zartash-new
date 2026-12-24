@@ -15,7 +15,6 @@ const cspDirectives = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
-  ...(isProd ? (["upgrade-insecure-requests"] as const) : []),
 ];
 
 const nextConfig: NextConfig = {
