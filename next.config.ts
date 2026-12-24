@@ -4,11 +4,11 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://www.facebook.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self'",
+  "connect-src 'self' https://connect.facebook.net https://www.facebook.com",
   "media-src 'self'",
   "frame-src 'self' https://www.google.com https://maps.google.com https://maps.app.goo.gl",
   "frame-ancestors 'self'",
@@ -21,6 +21,7 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   images: {
     unoptimized: false,
+    qualities: [55, 62, 75],
   },
   async headers() {
     const securityHeaders = [
