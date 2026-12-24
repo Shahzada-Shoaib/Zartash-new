@@ -61,7 +61,6 @@ export default function Home() {
             title={banner.title}
             imageSrc={banner.imageSrc}
             href={banner.href}
-            priority={index === 0}
             quality={index === 0 ? 62 : 55}
             mobileObjectPositionClass={banner.mobileObjectPositionClass}
           />

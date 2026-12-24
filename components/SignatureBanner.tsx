@@ -5,7 +5,6 @@ type SignatureBannerProps = {
   title: string;
   imageSrc: string;
   href?: string;
-  priority?: boolean;
   quality?: number;
   mobileObjectPositionClass?: string;
 };
@@ -14,7 +13,6 @@ export default function SignatureBanner({
   title,
   imageSrc,
   href,
-  priority = false,
   quality = 70,
   mobileObjectPositionClass = "object-[50%_30%]",
 }: SignatureBannerProps) {
@@ -29,10 +27,9 @@ export default function SignatureBanner({
         fill
         className={`object-cover ${mobileObjectPositionClass} sm:object-center`}
         sizes="(max-width: 640px) 100vw, (max-width: 1200px) 100vw, 1440px"
-        loading={priority ? "eager" : "lazy"}
-        priority={priority}
+        loading="lazy"
         quality={quality}
-        fetchPriority={priority ? "high" : "low"}
+        fetchPriority="low"
       />
 
       <div className="absolute inset-0 bg-black/50" />
