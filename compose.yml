@@ -24,6 +24,8 @@ services:
       DATABASE_URL: postgresql://zartash_user:zartash_password@postgres:5432/zartash
     ports:
       - "3000:3000"
+    volumes:
+      - ./public/uploads:/app/public/uploads
     depends_on:
       postgres:
         condition: service_healthy
