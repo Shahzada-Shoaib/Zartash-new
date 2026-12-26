@@ -1,0 +1,78 @@
+.overlay {
+  --drawer-enter: 380ms;
+  --drawer-exit: 260ms;
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 0.55, 1);
+
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear var(--drawer-exit);
+}
+
+.overlay[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.backdrop {
+  opacity: 0;
+  transition: opacity var(--drawer-exit) ease;
+}
+
+.panel {
+  opacity: 0;
+  transform: translateX(clamp(24px, 7vw, 44px));
+  transition:
+    transform var(--drawer-exit) var(--ease-exit),
+    opacity var(--drawer-exit) ease;
+}
+
+.links {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 140ms ease,
+    transform 180ms var(--ease-exit);
+}
+
+.overlay[data-open="true"] .backdrop {
+  opacity: 1;
+  transition-duration: 300ms;
+}
+
+.overlay[data-open="true"] .panel {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    transform var(--drawer-enter) var(--ease-enter),
+    opacity 260ms ease-out;
+}
+
+.overlay[data-open="true"] .links {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms ease-out 55ms,
+    transform 280ms var(--ease-enter) 55ms;
+}
+
+@media (min-width: 48rem) {
+  .panel {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .backdrop,
+  .panel,
+  .links,
+  .overlay[data-open="true"] .backdrop,
+  .overlay[data-open="true"] .panel,
+  .overlay[data-open="true"] .links {
+    transition: none;
+  }
+}
